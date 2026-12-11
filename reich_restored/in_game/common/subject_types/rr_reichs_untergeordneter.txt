@@ -59,7 +59,12 @@ rr_reichs_untergeordneter = {
 
 	# The whole Empire becomes subjects at once, so they must not use diplomatic capacity.
 	diplomatic_capacity_cost_scale = 0
+	# No loyalty penalty for the combined strength of all the Emperor's subjects
+	# ("Country Strength of all Subjects vs Overlord"): its per-type scale is 0.
+	# Note: "Power Relative to Overlord" is a separate, engine-applied static modifier
+	# (power_relative_to_overlord) that no subject type field controls.
 	strength_vs_overlord = -0.5
+	strength_vs_overlord_loyalty = 0
 	great_power_score_transfer = 0.5
 
 	institution_spread_to_overlord = monthly_institution_spread_mild

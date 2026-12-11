@@ -138,19 +138,8 @@ rr_pt_partition_france = {
 	allow = {
 	}
 	effect = {
-		scope:loser = {
-			rr_partition_france_part = { TAG = BUR AREA = rr_loc_burgundy }
-			rr_partition_france_part = { TAG = NRM AREA = rr_loc_normandy }
-			rr_partition_france_part = { TAG = BRI AREA = rr_loc_brittany }
-			rr_partition_france_part = { TAG = AQN AREA = rr_loc_aquitaine }
-			rr_partition_france_part = { TAG = TOU AREA = rr_loc_toulouse }
-			rr_partition_france_part = { TAG = CHP AREA = rr_loc_champagne }
-			# The rump (Ile-de-France and the rest) joins too.
-			if = {
-				limit = { NOT = { is_member_of_international_organization = international_organization:hre } }
-				international_organization:hre = { add_country_to_international_organization = scope:loser }
-			}
-		}
+		# France is shattered into every country that can be released from it; they all join the Empire, and so does France.
+		scope:loser = { rr_shatter_france = yes }
 		set_global_variable = rr_charlemagne_restored
 	}
 	ai_desire = {

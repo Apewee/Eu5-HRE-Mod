@@ -1,45 +1,15 @@
-﻿# TEMPORARY TEST HARNESS for Reich Restored. Remove before release.
-rr_test_f1c_check = {
-	global_var:rr_t_victim = { save_scope_as = rr_t_victim }
-	scope:rr_t_victim = {
-		if = {
-			limit = { has_variable = rr_hre_member }
-			error_log = "RR_TEST INFO F1c victim has the member flag"
-		}
-		else = { error_log = "RR_TEST FAIL F1c victim lost the member flag" }
+﻿# TEMPORARY TEST HARNESS (round 2) for Reich Restored. Remove before release.
+rr_test2_city = {
+	location:$LOC$ = {
 		if = {
 			limit = {
-				any_current_war = {
-					is_a_defender = scope:rr_t_victim
-					attacker_leader ?= { NOT = { has_variable = rr_hre_member } }
+				OR = {
+					has_building = building_type:trade_company_local_venture
+					has_building = building_type:trade_company_headquarters
 				}
 			}
-			error_log = "RR_TEST INFO F1c victim is defending against a non-member (auto modifier trigger true)"
+			error_log = "RR_TEST PASS F4 starting city has a company building: $LOC$"
 		}
-		else = { error_log = "RR_TEST FAIL F1c auto modifier trigger is false for the victim" }
-		set_global_variable = { name = rr_t_def_now value = modifier:global_defensive }
+		else = { error_log = "RR_TEST FAIL F4 starting city has no company building: $LOC$" }
 	}
-	change_global_variable = { name = rr_t_def_now subtract = global_var:rr_t_def_before }
-	if = {
-		limit = { global_var:rr_t_def_now > 0 }
-		error_log = "RR_TEST INFO F1c defensiveness rose (delta > 0)"
-	}
-	else_if = {
-		limit = { global_var:rr_t_def_now = 0 }
-		error_log = "RR_TEST INFO F1c defensiveness unchanged (delta = 0)"
-	}
-	else = { error_log = "RR_TEST INFO F1c defensiveness fell (delta < 0)" }
-	if = {
-		limit = { global_var:rr_t_def_now >= 0.1 }
-		error_log = "RR_TEST INFO F1c delta >= 0.1"
-	}
-	if = {
-		limit = { global_var:rr_t_def_now >= 30 }
-		error_log = "RR_TEST INFO F1c delta >= 30 (values are in percent points)"
-	}
-	if = {
-		limit = { global_var:rr_t_def_now >= 0.3 }
-		error_log = "RR_TEST PASS F1c Reichsverteidigung raised the victim's defensiveness"
-	}
-	else = { error_log = "RR_TEST FAIL F1c defensiveness did not rise by the Reichsverteidigung amount" }
 }

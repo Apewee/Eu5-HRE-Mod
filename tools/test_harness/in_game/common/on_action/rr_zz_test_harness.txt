@@ -1,340 +1,380 @@
-﻿# TEMPORARY TEST HARNESS for Reich Restored. Remove before release.
-# Runs automated checks a few weeks into a new game and writes "RR_TEST" lines to error.log.
+﻿# TEMPORARY TEST HARNESS (round 2) for Reich Restored. Remove before release.
+# Writes "RR_TEST" lines to error.log.
 on_game_started_after_lobby = {
 	on_actions = {
 		delay = { days = 3 }
-		rr_test_stage_early
-		delay = { days = 33 }
-		rr_test_stage_itc
+		rr_test2_early
+		delay = { days = 65 }
+		rr_test2_itc
 		delay = { days = 70 }
-		rr_test_stage_monthly
-		delay = { days = 75 }
-		rr_test_stage_wars
-		delay = { days = 80 }
-		rr_test_stage_war_check
-		delay = { days = 95 }
-		rr_test_stage_war_check2
-		delay = { days = 125 }
-		rr_test_stage_war_check3
-		delay = { days = 130 }
-		rr_test_stage_renovatio
-		delay = { days = 140 }
-		rr_test_stage_renovatio_check
+		rr_test2_follow_and_shatter
+		delay = { days = 72 }
+		rr_test2_move_company
+		delay = { days = 96 }
+		rr_test2_follow_check
+		delay = { days = 150 }
+		rr_test2_trade_buildings
+		delay = { days = 155 }
+		rr_test2_renovatio
+		delay = { days = 170 }
+		rr_test2_loyalty
 	}
 }
 
-rr_test_stage_early = {
+rr_test2_early = {
 	effect = {
-		error_log = "RR_TEST stage_early running"
+		error_log = "RR_TEST stage early"
 		international_organization:hre.leader_country = { save_scope_as = rr_t_emp }
-		# --- Feature 2: spy network + CB creation conditions ---
-		international_organization:hre = {
-			random_country_with_special_status_of_type = {
-				type = elector
-				limit = { rr_valid_usurp_target = { EMPEROR = scope:rr_t_emp } }
-				save_scope_as = rr_t_sec
-			}
-			random_country_with_special_status_of_type = {
-				type = archbishop_elector
-				limit = { rr_valid_clerical_target = { EMPEROR = scope:rr_t_emp } }
-				save_scope_as = rr_t_spi
-			}
-		}
-		if = { limit = { exists = scope:rr_t_sec } error_log = "RR_TEST PASS F2 found a valid secular usurp target" }
-		else = { error_log = "RR_TEST FAIL F2 no valid secular usurp target" }
-		if = { limit = { exists = scope:rr_t_spi } error_log = "RR_TEST PASS F3 found a valid spiritual elector target" }
-		else = { error_log = "RR_TEST FAIL F3 no valid spiritual elector target" }
-
-		scope:rr_t_emp = {
-			add_spy_network = { target = scope:rr_t_sec value = 80 }
-			if = {
-				limit = { spy_network = { target = scope:rr_t_sec value >= rr_usurp_spy_network_required } }
-				error_log = "RR_TEST PASS F2 spy network >= 75 detected"
-			}
-			else = { error_log = "RR_TEST FAIL F2 spy network check" }
-			add_casus_belli = { target = scope:rr_t_sec type = casus_belli:rr_cb_usurp_elector years = 5 }
-			if = {
-				limit = { has_casus_belli_of_type_on = { type = casus_belli:rr_cb_usurp_elector target = scope:rr_t_sec } }
-				error_log = "RR_TEST PASS F2 usurp CB granted"
-			}
-			else = { error_log = "RR_TEST FAIL F2 usurp CB not granted" }
-		}
 		set_global_variable = { name = rr_t_emp value = scope:rr_t_emp }
-		set_global_variable = { name = rr_t_sec value = scope:rr_t_sec }
-		set_global_variable = { name = rr_t_spi value = scope:rr_t_spi }
+		# Item 3: the Orders gate parses and is evaluated.
+		if = {
+			limit = { c:TEU = { opinion = { target = scope:rr_t_emp value >= rr_orders_min_opinion } } }
+			error_log = "RR_TEST INFO F5a Teutons already have 200 opinion of the Emperor"
+		}
+		else = { error_log = "RR_TEST INFO F5a Teutons have less than 200 opinion of the Emperor (decision blocked, as expected at start)" }
+		if = {
+			limit = { c:TEU = { trust = { target = scope:rr_t_emp value >= rr_orders_min_trust } } }
+			error_log = "RR_TEST INFO F5a Teutons trust the Emperor at least 70"
+		}
+		else = { error_log = "RR_TEST INFO F5a Teutons trust the Emperor less than 70" }
+		# Item 4: before the situation ends the decision stays visible (no global variable yet).
+		if = {
+			limit = { NOT = { has_global_variable = guelphs_and_ghibellines_ended } }
+			error_log = "RR_TEST PASS F5b situation not ended yet, decision visible but blocked"
+		}
 	}
 }
 
-rr_test_stage_monthly = {
+rr_test2_itc = {
 	effect = {
-		error_log = "RR_TEST stage_monthly running"
+		error_log = "RR_TEST stage itc"
 		global_var:rr_t_emp = { save_scope_as = rr_t_emp }
-		# --- Feature 1 caches ---
-		if = {
-			limit = { scope:rr_t_emp = { has_variable = rr_hausmacht_scale var:rr_hausmacht_scale > 0 } }
-			error_log = "RR_TEST PASS F1 hausmacht scale variable set on the Emperor"
-		}
-		else = { error_log = "RR_TEST FAIL F1 hausmacht scale variable missing" }
-		if = {
-			limit = { scope:rr_t_emp = { has_variable = rr_hre_member } }
-			error_log = "RR_TEST PASS F1 member flag set"
-		}
-		else = { error_log = "RR_TEST FAIL F1 member flag missing" }
-		# --- Feature 4: Imperial Trade Company ---
-		if = {
-			limit = {
-				has_global_variable = rr_imperial_trade_company
-				country_exists = global_var:rr_imperial_trade_company
-			}
-			error_log = "RR_TEST PASS F4 Imperial Trade Company exists"
-			if = {
-				limit = { global_var:rr_imperial_trade_company = { is_subject_of = scope:rr_t_emp } }
-				error_log = "RR_TEST PASS F4 company is a subject of the Emperor"
-			}
-			else = { error_log = "RR_TEST FAIL F4 company is not a subject of the Emperor" }
-		}
-		else_if = {
-			limit = { has_global_variable = rr_imperial_trade_company }
-			error_log = "RR_TEST FAIL F4 company was created but no longer exists"
-		}
-		else = { error_log = "RR_TEST FAIL F4 company never created" }
-		# Fund test: put 12000 into the HRE treasury; next month the company should receive the surplus.
+		# Funding for the trade building projects: the July tick moves the surplus to the company.
 		international_organization:hre = { add_gold = 12000 }
-
-		# --- Feature 2: run the usurp peace effect directly ---
-		global_var:rr_t_sec = { save_scope_as = rr_t_sec }
-		save_temporary_scope_value_as = { name = rr_t_ia_before value = international_organization:hre.var:imperial_authority }
-		scope:rr_t_sec = { set_new_foreign_ruler = scope:rr_t_emp.ruler }
-		scope:rr_t_emp = {
+		if = {
+			limit = { has_global_variable = rr_imperial_trade_company country_exists = global_var:rr_imperial_trade_company }
+			error_log = "RR_TEST PASS F4 company exists"
+			global_var:rr_imperial_trade_company = { save_scope_as = rr_itc }
 			if = {
-				limit = { NOT = { in_union_with = scope:rr_t_sec } }
-				create_union = scope:rr_t_sec
+				limit = { scope:rr_itc = { is_subject_of = scope:rr_t_emp is_subject_type = rr_imperial_trade_company } }
+				error_log = "RR_TEST PASS F4 company is a Reichshandelskompanie of the Emperor"
 			}
-		}
-		change_imperial_authority = { value = rr_ia_usurp_victory }
-		if = {
-			limit = { scope:rr_t_sec = { ruler ?= scope:rr_t_emp.ruler } }
-			error_log = "RR_TEST PASS F2 usurped elector now shares the Emperor's ruler"
-		}
-		else = { error_log = "RR_TEST FAIL F2 usurped elector does not share the ruler" }
-		if = {
-			limit = { scope:rr_t_emp = { in_union_with = scope:rr_t_sec } }
-			error_log = "RR_TEST PASS F2 personal union created"
-		}
-		else = { error_log = "RR_TEST FAIL F2 no personal union" }
-		if = {
-			limit = { scope:rr_t_sec = { rr_is_under_imperial_control = { EMPEROR = scope:rr_t_emp } } }
-			error_log = "RR_TEST PASS F1/F2 usurped elector counts as controlled"
-		}
-		else = { error_log = "RR_TEST FAIL F1/F2 usurped elector not counted as controlled" }
-		if = {
-			limit = { international_organization:hre.var:imperial_authority > scope:rr_t_ia_before }
-			error_log = "RR_TEST PASS F2 IA increased by usurpation"
-		}
-		else = { error_log = "RR_TEST FAIL F2 IA did not increase" }
-
-		# --- Feature 3: run the clerical vassal effect directly ---
-		global_var:rr_t_spi = { save_scope_as = rr_t_spi }
-		scope:rr_t_spi = { make_subject_of = { target = scope:rr_t_emp type = subject_type:vassal } }
-		if = {
-			limit = { scope:rr_t_spi = { is_subject_of = scope:rr_t_emp } }
-			error_log = "RR_TEST PASS F3 spiritual elector became the Emperor's vassal"
-		}
-		else = { error_log = "RR_TEST FAIL F3 spiritual elector not a vassal" }
-
-		# --- Feature 5a: Orders join ---
-		if = {
-			limit = { country_exists = c:TEU }
-			international_organization:hre = { add_country_to_international_organization = c:TEU }
+			else = { error_log = "RR_TEST FAIL F4 company is not a Reichshandelskompanie of the Emperor" }
 			if = {
-				limit = { c:TEU = { is_member_of_international_organization = international_organization:hre } }
-				error_log = "RR_TEST PASS F5a Teutonic Order joined the HRE"
+				limit = { scope:rr_itc = { capital ?= { has_building = building_type:trade_company_headquarters } } }
+				error_log = "RR_TEST PASS F4 company's capital holds a trade company headquarters"
 			}
-			else = { error_log = "RR_TEST FAIL F5a Teutonic Order could not join" }
+			else = { error_log = "RR_TEST FAIL F4 company's capital has no headquarters" }
+			if = {
+				limit = { scope:rr_itc = { total_effective_building_levels:trade_company_headquarters > 0 } }
+				error_log = "RR_TEST PASS F4 company headquarters is effective"
+			}
+			else = { error_log = "RR_TEST INFO F4 company headquarters not effective yet" }
+			if = {
+				limit = { scope:rr_itc = { total_effective_building_levels:trade_company_local_venture >= 6 } }
+				error_log = "RR_TEST PASS F4 company has at least 6 local ventures"
+			}
+			else = { error_log = "RR_TEST FAIL F4 company has fewer than 6 local ventures" }
+			rr_test2_city = { LOC = munich }
+			rr_test2_city = { LOC = prague }
+			rr_test2_city = { LOC = vienna }
+			rr_test2_city = { LOC = hamburg }
+			rr_test2_city = { LOC = amsterdam }
+			rr_test2_city = { LOC = cologne }
+			rr_test2_city = { LOC = nuremberg }
+			if = {
+				limit = {
+					scope:rr_t_emp = {
+						has_variable_list = trade_company_subjects
+						is_target_in_variable_list = { name = trade_company_subjects target = scope:rr_itc }
+						is_target_in_variable_list = { name = trade_company_regions target = region:north_german_region }
+						is_target_in_variable_list = { name = trade_company_regions target = region:south_german_region }
+					}
+				}
+				error_log = "RR_TEST PASS F4 Emperor has the company and both regions in the vanilla trade company lists"
+			}
+			else = { error_log = "RR_TEST FAIL F4 Emperor's trade company lists are incomplete" }
+			if = {
+				limit = {
+					scope:rr_itc = {
+						has_variable = trade_company_home_region
+						is_target_in_variable_list = { name = trade_company_regions target = region:north_german_region }
+						is_target_in_variable_list = { name = trade_company_regions target = region:south_german_region }
+					}
+				}
+				error_log = "RR_TEST PASS F4 company has its home region and both regions registered"
+			}
+			else = { error_log = "RR_TEST FAIL F4 company's trade company variables are incomplete" }
+			if = {
+				limit = { scope:rr_t_emp = { can_build_building = building_type:trade_company_garrison } }
+				error_log = "RR_TEST PASS F4 Emperor passes the country requirements for trade company buildings"
+			}
+			else = { error_log = "RR_TEST INFO F4 Emperor fails the country requirements for trade company buildings" }
+			if = {
+				limit = { scope:rr_itc = { can_build_building = building_type:trade_company_garrison } }
+				error_log = "RR_TEST PASS F4 company passes the country requirements for trade company buildings"
+			}
+			else = { error_log = "RR_TEST INFO F4 company fails the country requirements for trade company buildings" }
 		}
-		# --- Feature 5b: Southern Italy effect ---
-		every_country = {
-			limit = {
-				exists = capital
-				capital = { rr_loc_southern_italy = yes }
-				NOT = { tag = PAP }
-				NOT = { is_member_of_international_organization = international_organization:hre }
-				is_rebel_country = no
+		else = { error_log = "RR_TEST FAIL F4 no company" }
+	}
+}
+
+rr_test2_move_company = {
+	effect = {
+		error_log = "RR_TEST stage move company"
+		# Simulate a change of Emperor: hand the company to Bohemia; the next monthly tick must take it back.
+		if = {
+			limit = { country_exists = c:BOH has_global_variable = rr_imperial_trade_company }
+			global_var:rr_imperial_trade_company = {
+				make_subject_of = { target = c:BOH type = subject_type:rr_imperial_trade_company }
 			}
-			international_organization:hre = { add_country_to_international_organization = prev }
+			if = {
+				limit = { global_var:rr_imperial_trade_company = { is_subject_of = c:BOH } }
+				error_log = "RR_TEST INFO F4 company handed to Bohemia for the follow-the-crown test"
+			}
+		}
+	}
+}
+
+rr_test2_follow_and_shatter = {
+	effect = {
+		error_log = "RR_TEST stage shatter"
+		global_var:rr_t_emp = { save_scope_as = rr_t_emp }
+
+		# Item 5: shatter France.
+		c:FRA = {
+			capital = { save_scope_as = rr_t_fra_capital }
+			every_subject = { add_to_global_variable_list = { name = rr_t_fra_subjects target = this } }
+			scope:rr_t_fra_capital = { every_core_in_location = { add_to_temporary_list = rr_t_cap_cores } }
+			every_owned_location = {
+				every_core_in_location = {
+					limit = {
+						NOT = { country_exists = this }
+						NOT = { is_in_list = rr_t_cap_cores }
+						NOT = { is_target_in_global_variable_list = { name = rr_t_fra_releasables target = this } }
+					}
+					add_to_global_variable_list = { name = rr_t_fra_releasables target = this }
+				}
+			}
 		}
 		if = {
+			limit = { any_in_global_list = { variable = rr_t_fra_releasables count >= 1 } }
+			error_log = "RR_TEST INFO F5c France has releasable countries before the war"
+		}
+		else = { error_log = "RR_TEST FAIL F5c no releasable countries found on French land" }
+		if = {
+			limit = { any_in_global_list = { variable = rr_t_fra_releasables count >= 5 } }
+			error_log = "RR_TEST INFO F5c France has at least 5 releasables"
+		}
+		if = {
+			limit = { any_in_global_list = { variable = rr_t_fra_releasables count >= 15 } }
+			error_log = "RR_TEST INFO F5c France has at least 15 releasables"
+		}
+		c:FRA = { rr_shatter_france = yes }
+		if = {
 			limit = {
-				any_country = {
-					exists = capital
-					capital = { rr_loc_southern_italy = yes }
+				any_in_global_list = {
+					variable = rr_t_fra_releasables
+					count = all
+					country_exists = this
 					is_member_of_international_organization = international_organization:hre
 				}
 			}
-			error_log = "RR_TEST PASS F5b a southern Italian country joined the HRE"
-		}
-		else = { error_log = "RR_TEST FAIL F5b no southern Italian country joined" }
-		# --- Feature 5c: partition of France (effect only) ---
-		if = {
-			limit = { c:FRA = { any_owned_location = { rr_loc_normandy = yes } } }
-			error_log = "RR_TEST INFO F5c before: France owns crown land in Normandy"
-		}
-		else = { error_log = "RR_TEST INFO F5c before: France owns no Normandy location" }
-		if = {
-			limit = { c:FRA = { any_subject = { capital ?= { rr_loc_normandy = yes } } } }
-			error_log = "RR_TEST INFO F5c before: a French subject is seated in Normandy"
-		}
-		if = {
-			limit = { any_country = { any_owned_location = { rr_loc_normandy = yes } NOT = { this = c:FRA } NOT = { is_subject_of = c:FRA } } }
-			error_log = "RR_TEST INFO F5c before: an independent non-French country owns Normandy land"
-		}
-		c:FRA = {
-			rr_partition_france_part = { TAG = NRM AREA = rr_loc_normandy }
-			rr_partition_france_part = { TAG = CHP AREA = rr_loc_champagne }
-			rr_partition_france_part = { TAG = TOU AREA = rr_loc_toulouse }
-		}
-		if = {
-			limit = { any_country = { any_owned_location = { rr_loc_normandy = yes } is_member_of_international_organization = international_organization:hre } }
-			error_log = "RR_TEST PASS F5c Normandy split off and joined the HRE"
-		}
-		else = { error_log = "RR_TEST FAIL F5c Normandy split failed" }
-		if = {
-			limit = { any_country = { any_owned_location = { rr_loc_normandy = yes } OR = { this = c:FRA is_subject_of = c:FRA } } }
-			error_log = "RR_TEST FAIL F5c France or a French subject still holds Normandy land"
-		}
-		else = { error_log = "RR_TEST PASS F5c no Normandy land left with France or its subjects" }
-		if = {
-			limit = { c:FRA = { any_owned_location = { rr_loc_champagne = yes } } }
-			error_log = "RR_TEST FAIL F5c France still owns Champagne"
-		}
-		else = { error_log = "RR_TEST PASS F5c France no longer owns Champagne" }
-		# Decisions: is the Charlemagne decision visible-relevant trigger state sane?
-		if = {
-			limit = { scope:rr_t_emp = { is_emperor = yes } }
-			error_log = "RR_TEST PASS F5 Emperor passes is_emperor (decision potential)"
-		}
-	}
-}
-
-rr_test_stage_wars = {
-	effect = {
-		error_log = "RR_TEST stage_wars running"
-		global_var:rr_t_emp = { save_scope_as = rr_t_emp }
-		# --- Feature 1c: an outsider attacks an HRE member ---
-		international_organization:hre = {
-			random_international_organization_member = {
-				limit = {
-					NOT = { this = scope:rr_t_emp }
-					has_variable = rr_hre_member
-					is_subject = no
-					at_war = no
-					any_neighbor_country = { NOT = { is_member_of_international_organization = international_organization:hre } is_subject = no }
-				}
-				save_scope_as = rr_t_victim
-			}
-		}
-		scope:rr_t_victim = {
-			random_neighbor_country = {
-				limit = { NOT = { is_member_of_international_organization = international_organization:hre } is_subject = no }
-				save_scope_as = rr_t_attacker
-			}
-		}
-		set_global_variable = { name = rr_t_victim value = scope:rr_t_victim }
-		scope:rr_t_victim = { set_global_variable = { name = rr_t_def_before value = modifier:global_defensive } }
-		scope:rr_t_attacker = {
-			declare_war_with_cb = { target = scope:rr_t_victim type = casus_belli:cb_war_from_event }
-		}
-		if = {
-			limit = { scope:rr_t_victim = { is_at_war_with = scope:rr_t_attacker } }
-			error_log = "RR_TEST INFO F1c outsider war declared on an HRE member"
-		}
-		else = { error_log = "RR_TEST FAIL F1c could not start test war" }
-	}
-}
-
-rr_test_stage_war_check = {
-	effect = {
-		error_log = "RR_TEST stage_war_check running (same month as the declaration)"
-		rr_test_f1c_check = yes
-	}
-}
-
-rr_test_stage_war_check2 = {
-	effect = {
-		error_log = "RR_TEST stage_war_check2 running (after the July tick)"
-		rr_test_f1c_check = yes
-		# --- Feature 4: funding ---
-		if = {
-			limit = { has_global_variable = rr_imperial_trade_company country_exists = global_var:rr_imperial_trade_company }
-			if = {
-				limit = { global_var:rr_imperial_trade_company = { gold > 100 } }
-				error_log = "RR_TEST PASS F4 company received treasury surplus"
-			}
-			else = { error_log = "RR_TEST FAIL F4 company has no gold (funding or spending issue)" }
-			if = {
-				limit = { international_organization:hre = { gold <= rr_itc_treasury_threshold } }
-				error_log = "RR_TEST PASS F4 HRE treasury capped at threshold"
-			}
-			else = { error_log = "RR_TEST FAIL F4 HRE treasury above threshold" }
-		}
-	}
-}
-
-rr_test_stage_war_check3 = {
-	effect = {
-		error_log = "RR_TEST stage_war_check3 running (after the August tick)"
-		rr_test_f1c_check = yes
-	}
-}
-
-rr_test_stage_renovatio = {
-	effect = {
-		error_log = "RR_TEST stage_renovatio running"
-		international_organization:hre.leader_country = {
-			save_scope_as = rr_t_emp
-			trigger_event_silently = { id = hre.102 }
-		}
-		set_global_variable = { name = rr_t_emp2 value = scope:rr_t_emp }
-	}
-}
-
-rr_test_stage_renovatio_check = {
-	effect = {
-		global_var:rr_t_emp2 = { save_scope_as = rr_t_emp }
-		if = {
-			limit = {
-				any_country = {
-					is_subject_of = scope:rr_t_emp
-					is_subject_type = rr_reichs_untergeordneter
-				}
-			}
-			error_log = "RR_TEST PASS F6 members are now Reichs Untergeordneter of the Emperor"
-		}
-		else = { error_log = "RR_TEST FAIL F6 no Reichs Untergeordneter found" }
-		if = {
-			limit = { scope:rr_t_emp = { num_subjects > 30 } }
-			error_log = "RR_TEST PASS F6 Emperor has more than 30 subjects"
-		}
-		else = { error_log = "RR_TEST INFO F6 Emperor has 30 or fewer subjects" }
-	}
-}
-
-rr_test_stage_itc = {
-	effect = {
-		error_log = "RR_TEST stage_itc running (after the first monthly tick)"
-		if = {
-			limit = { has_global_variable = rr_imperial_trade_company country_exists = global_var:rr_imperial_trade_company }
-			error_log = "RR_TEST PASS F4 company exists after the first month"
-			if = {
-				limit = { global_var:rr_imperial_trade_company = { any_owned_foreign_building = { always = yes } } }
-				error_log = "RR_TEST PASS F4 company owns a foreign building"
-			}
-			else = { error_log = "RR_TEST FAIL F4 company owns no foreign building" }
+			error_log = "RR_TEST PASS F5c every releasable was released and joined the HRE"
 		}
 		else_if = {
-			limit = { has_global_variable = rr_imperial_trade_company }
-			error_log = "RR_TEST FAIL F4 company already gone after the first month"
+			limit = {
+				any_in_global_list = {
+					variable = rr_t_fra_releasables
+					country_exists = this
+					is_member_of_international_organization = international_organization:hre
+				}
+			}
+			error_log = "RR_TEST FAIL F5c only some releasables were released and joined the HRE"
 		}
-		else = { error_log = "RR_TEST FAIL F4 company never created" }
+		else = { error_log = "RR_TEST FAIL F5c no releasable was released" }
+		if = {
+			limit = {
+				any_in_global_list = {
+					variable = rr_t_fra_subjects
+					is_subject_of = c:FRA
+				}
+			}
+			error_log = "RR_TEST FAIL F5c a French subject is still a French subject"
+		}
+		else = { error_log = "RR_TEST PASS F5c no French subjects left" }
+		if = {
+			limit = {
+				any_in_global_list = {
+					variable = rr_t_fra_subjects
+					count = all
+					is_member_of_international_organization = international_organization:hre
+				}
+			}
+			error_log = "RR_TEST PASS F5c every former French subject joined the HRE"
+		}
+		else = { error_log = "RR_TEST FAIL F5c a former French subject did not join the HRE" }
+		if = {
+			limit = { country_exists = c:FRA c:FRA = { is_member_of_international_organization = international_organization:hre } }
+			error_log = "RR_TEST PASS F5c France itself joined the HRE"
+		}
+		else = { error_log = "RR_TEST FAIL F5c France did not join the HRE" }
+		if = {
+			limit = { c:FRA = { capital ?= scope:rr_t_fra_capital } }
+			error_log = "RR_TEST PASS F5c France kept its capital"
+		}
+		else = { error_log = "RR_TEST FAIL F5c France lost its capital" }
+	}
+}
+
+rr_test2_follow_check = {
+	effect = {
+		error_log = "RR_TEST stage follow check"
+		global_var:rr_t_emp = { save_scope_as = rr_t_emp }
+		if = {
+			limit = { global_var:rr_imperial_trade_company = { is_subject_of = scope:rr_t_emp is_subject_type = rr_imperial_trade_company } }
+			error_log = "RR_TEST PASS F4 company returned to the Emperor"
+		}
+		else = { error_log = "RR_TEST FAIL F4 company did not return to the Emperor" }
+		if = {
+			limit = {
+				c:BOH = {
+					has_variable_list = trade_company_subjects
+					is_target_in_variable_list = { name = trade_company_subjects target = global_var:rr_imperial_trade_company }
+				}
+			}
+			error_log = "RR_TEST INFO F4 Bohemia still lists the company (only removed for a former Emperor)"
+		}
+		# Run the company's trade-building project once directly, with the scopes it expects.
+		global_var:rr_imperial_trade_company = { save_scope_as = rr_itc }
+		if = {
+			limit = { scope:rr_itc = { has_advance = trade_companies_advance } }
+			error_log = "RR_TEST PASS F4 company has the Trade Companies advance"
+		}
+		else = { error_log = "RR_TEST FAIL F4 company lacks the Trade Companies advance" }
+		international_organization:hre = {
+			save_scope_as = rr_hre
+			rr_itc_start_trade_building = yes
+		}
+		if = {
+			limit = { exists = scope:rr_itc_trade_site }
+			error_log = "RR_TEST PASS F4 company started a trade company building"
+			scope:rr_itc_trade_site = { set_global_variable = { name = rr_test2_trade_site value = this } }
+		}
+		else = { error_log = "RR_TEST FAIL F4 company found no site for a trade company building" }
+	}
+}
+
+rr_test2_trade_buildings = {
+	effect = {
+		error_log = "RR_TEST stage trade buildings"
+		global_var:rr_t_emp = { save_scope_as = rr_t_emp }
+		if = {
+			limit = { global_var:rr_imperial_trade_company = { total_effective_building_levels:trade_company_headquarters > 0 } }
+			error_log = "RR_TEST PASS F4 company headquarters is effective by day 150"
+		}
+		else = { error_log = "RR_TEST FAIL F4 company headquarters still not effective by day 150" }
+		if = {
+			limit = { global_var:rr_imperial_trade_company = { can_build_building = building_type:trade_company_garrison } }
+			error_log = "RR_TEST PASS F4 company passes the country requirements for trade company buildings by day 150"
+		}
+		else = { error_log = "RR_TEST FAIL F4 company still fails the country requirements for trade company buildings by day 150" }
+		if = {
+			limit = { scope:rr_t_emp = { can_build_building = building_type:trade_company_garrison } }
+			error_log = "RR_TEST PASS F4 Emperor passes the country requirements for trade company buildings by day 150"
+		}
+		else = { error_log = "RR_TEST INFO F4 Emperor fails the country requirements (no Trade Companies advance of its own; only the company was asked for)" }
+		global_var:rr_imperial_trade_company ?= {
+			if = {
+				limit = {
+					OR = {
+						total_effective_building_levels:trade_company_harbor > 0
+						total_effective_building_levels:trade_company_garrison > 0
+						total_effective_building_levels:trade_company_foreign_influence > 0
+						total_effective_building_levels:trade_company_governance > 0
+						total_effective_building_levels:trade_company_local_venture >= 7
+					}
+				}
+				error_log = "RR_TEST PASS F4 company has built a trade company building of its own"
+			}
+			else = { error_log = "RR_TEST INFO F4 no finished trade company building of its own yet (construction may still be running)" }
+		}
+		global_var:rr_test2_trade_site ?= {
+			if = {
+				limit = {
+					OR = {
+						has_building = building_type:trade_company_harbor
+						has_building = building_type:trade_company_local_venture
+						has_building = building_type:trade_company_foreign_influence
+						has_building = building_type:trade_company_governance
+						has_building = building_type:trade_company_garrison
+					}
+				}
+				error_log = "RR_TEST PASS F4 the started trade company building is in place at its site"
+			}
+			else = { error_log = "RR_TEST INFO F4 the started trade company building is not in place yet" }
+		}
+	}
+}
+
+rr_test2_renovatio = {
+	effect = {
+		error_log = "RR_TEST stage renovatio"
+		international_organization:hre.leader_country = {
+			trigger_event_silently = { id = hre.102 }
+		}
+	}
+}
+
+rr_test2_loyalty = {
+	effect = {
+		error_log = "RR_TEST stage loyalty"
+		global_var:rr_t_emp = { save_scope_as = rr_t_emp }
+		if = {
+			limit = { scope:rr_t_emp = { any_subject = { is_subject_type = rr_reichs_untergeordneter } } }
+			error_log = "RR_TEST PASS F6 Reichs Untergeordneter exist"
+		}
+		else = { error_log = "RR_TEST FAIL F6 no Reichs Untergeordneter" }
+		if = {
+			limit = {
+				scope:rr_t_emp = {
+					loyalty_from_subject_bloc_strength = { type = subject_type:rr_reichs_untergeordneter value >= 0 }
+				}
+			}
+			error_log = "RR_TEST PASS F6 no loyalty penalty from the strength of all subjects (bloc) for Reichs Untergeordneter"
+		}
+		else = { error_log = "RR_TEST FAIL F6 Reichs Untergeordneter still get a bloc strength loyalty penalty" }
+		if = {
+			limit = {
+				scope:rr_t_emp = {
+					loyalty_from_subject_bloc_strength = { type = subject_type:vassal value < 0 }
+				}
+			}
+			error_log = "RR_TEST INFO F6 control: a normal vassal would get a bloc strength penalty here"
+		}
+		if = {
+			limit = {
+				scope:rr_t_emp = {
+					any_subject = {
+						is_subject_type = rr_reichs_untergeordneter
+						is_disloyal_subject = yes
+					}
+				}
+			}
+			error_log = "RR_TEST INFO F6 at least one Reichs Untergeordneter is disloyal"
+		}
+		else = { error_log = "RR_TEST PASS F6 no Reichs Untergeordneter is disloyal" }
+		if = {
+			limit = {
+				scope:rr_t_emp = {
+					any_subject = {
+						is_subject_type = rr_reichs_untergeordneter
+						is_disloyal_subject = no
+					}
+				}
+			}
+			error_log = "RR_TEST PASS F6 at least one Reichs Untergeordneter is loyal"
+		}
 	}
 }

@@ -26,6 +26,10 @@ rr_invite_orders_decision = {
 		trigger_if = {
 			limit = { country_exists = c:TEU }
 			NOT = { is_at_war_with = c:TEU }
+			c:TEU = {
+				opinion = { target = root value >= rr_orders_min_opinion }
+				trust = { target = root value >= rr_orders_min_trust }
+			}
 		}
 		trigger_if = {
 			limit = { country_exists = c:LIV }
@@ -66,19 +70,25 @@ rr_invite_orders_decision = {
 	}
 }
 
-# 5b: Bring Southern Italy into the Empire, after a Ghibelline victory in the Guelphs and Ghibellines.
+# 5b: Bring Southern Italy into the Empire, once the Empire has won the Guelphs and Ghibellines
+# (Ghibelline triumph: guelphs_and_ghibellines_ended = -1). If the situation ends any other way
+# (Guelph triumph = 1, deadlock = 0), the decision disappears.
 rr_southern_italy_decision = {
 	decision_category = expansion_decisions
 	only_once = yes
 
 	potential = {
 		is_emperor = yes
-		has_global_variable = guelphs_and_ghibellines_ended
+		OR = {
+			NOT = { has_global_variable = guelphs_and_ghibellines_ended }
+			global_var:guelphs_and_ghibellines_ended = -1
+		}
 	}
 
 	allow = {
 		custom_tooltip = {
 			text = rr_ghibelline_victory_tt
+			has_global_variable = guelphs_and_ghibellines_ended
 			global_var:guelphs_and_ghibellines_ended = -1
 		}
 		current_imperial_authority = { value = rr_ia_southern_italy }
@@ -115,7 +125,7 @@ rr_southern_italy_decision = {
 	}
 }
 
-# 5c: Restore the Empire of Charlemagne: war on France; victory breaks France up.
+# 5c: Restore the Empire of Charlemagne: war on France; victory shatters France into the Empire.
 rr_restore_charlemagne_decision = {
 	decision_category = expansion_decisions
 	only_once = yes

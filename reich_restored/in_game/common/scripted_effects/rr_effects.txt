@@ -2,116 +2,270 @@
 # Reich Restored: scripted effects
 ################################################################################
 
-# Scope: France (the loser). Splits off the French-owned land in $AREA$ as $TAG$ and puts it in the HRE.
-# 1. $TAG$ already exists as France's subject: freed.
-# 2. $TAG$ does not exist: re-created from its cores in French land.
-# 3. No cores: a new country is founded at the most populous French location in the area.
-rr_partition_france_part = {
+# Scope: France (the loser of the Restore Charlemagne war). Feature 5c.
+# 1. France is shattered: every French subject is freed, and every country that does not
+#    exist but has cores on French land is released from those cores (France keeps its capital).
+# 2. Every country that came out of France, and France itself, joins the Empire.
+rr_shatter_france = {
 	save_scope_as = rr_france
-	# French subjects seated in the area (appanages such as Normandy in 1337) are freed and join the Empire.
+	capital = { save_scope_as = rr_france_capital }
+	# Freed subjects (appanages and the like).
 	every_subject = {
-		limit = { capital ?= { $AREA$ = yes } }
-		add_to_temporary_list = rr_freed_$TAG$
+		add_to_temporary_list = rr_france_shards
 	}
 	every_in_list = {
-		list = rr_freed_$TAG$
-		save_scope_as = rr_freed
-		scope:rr_france = { cancel_subject = scope:rr_freed }
-		if = {
-			limit = { NOT = { is_member_of_international_organization = international_organization:hre } }
-			international_organization:hre = { add_country_to_international_organization = scope:rr_freed }
+		list = rr_france_shards
+		save_scope_as = rr_shard
+		scope:rr_france = { cancel_subject = scope:rr_shard }
+	}
+	# Releasable countries: every country that does not exist but has cores on French land, except
+	# those with a core on France's capital (France keeps Paris).
+	scope:rr_france_capital = {
+		every_core_in_location = { add_to_temporary_list = rr_france_capital_cores }
+	}
+	every_owned_location = {
+		every_core_in_location = {
+			limit = {
+				NOT = { country_exists = this }
+				NOT = { is_in_list = rr_france_capital_cores }
+				NOT = { is_in_list = rr_france_releasables }
+			}
+			add_to_temporary_list = rr_france_releasables
 		}
 	}
-	# Crown land in the area goes to the successor state.
+	every_in_list = {
+		list = rr_france_releasables
+		save_scope_as = rr_releasable
+		if = {
+			limit = { NOT = { country_exists = scope:rr_releasable } }
+			scope:rr_france = { create_country_from_cores_in_our_locations = scope:rr_releasable }
+		}
+		if = {
+			limit = { country_exists = scope:rr_releasable }
+			add_to_temporary_list = rr_france_shards
+		}
+	}
+	# Everyone joins the Empire, France last.
+	every_in_list = {
+		list = rr_france_shards
+		limit = {
+			country_exists = this
+			NOT = { is_member_of_international_organization = international_organization:hre }
+		}
+		save_scope_as = rr_shard
+		international_organization:hre = { add_country_to_international_organization = scope:rr_shard }
+	}
 	if = {
-		limit = { any_owned_location = { $AREA$ = yes } }
+		limit = { NOT = { is_member_of_international_organization = international_organization:hre } }
+		international_organization:hre = { add_country_to_international_organization = scope:rr_france }
+	}
+}
+
+# Scope: any. Feature 4. Registers the company in a region, for itself and for its overlord, the way
+# vanilla trade companies are registered (trade_company_buildings.txt, on_built). That is what lets the
+# company and the Emperor build every normal trade company building in the region.
+# $COMPANY$ = the company, $OVERLORD$ = its overlord, $REGION$ = region
+rr_itc_register_region = {
+	$COMPANY$ = {
 		if = {
 			limit = {
-				country_exists = c:$TAG$
-				c:$TAG$ = { is_subject_of = scope:rr_france }
-			}
-			cancel_subject = c:$TAG$
-		}
-		if = {
-			limit = { NOT = { country_exists = c:$TAG$ } }
-			create_country_from_cores_in_our_locations = c:$TAG$
-		}
-		if = {
-			limit = { country_exists = c:$TAG$ }
-			c:$TAG$ = { save_scope_as = rr_successor }
-		}
-		else = {
-			ordered_owned_location = {
-				limit = { $AREA$ = yes }
-				order_by = population
-				max = 1
-				check_range_bounds = no
-				create_country_from_location = {
-					save_scope_as = rr_successor
+				OR = {
+					NOT = { has_variable_list = trade_company_regions }
+					NOT = { is_target_in_variable_list = { name = trade_company_regions target = $REGION$ } }
 				}
 			}
+			add_to_variable_list = { name = trade_company_regions target = $REGION$ }
 		}
+	}
+	$OVERLORD$ = {
 		if = {
-			limit = { exists = scope:rr_successor }
-			every_owned_location = {
-				limit = { $AREA$ = yes }
-				change_location_owner = scope:rr_successor
-			}
-			if = {
-				limit = {
-					scope:rr_successor = { NOT = { is_member_of_international_organization = international_organization:hre } }
+			limit = {
+				OR = {
+					NOT = { has_variable_list = trade_company_regions }
+					NOT = { is_target_in_variable_list = { name = trade_company_regions target = $REGION$ } }
 				}
-				international_organization:hre = { add_country_to_international_organization = scope:rr_successor }
+			}
+			add_to_variable_list = { name = trade_company_regions target = $REGION$ }
+		}
+	}
+}
+
+# Scope: any, with scope:rr_itc and scope:rr_emperor set. Makes scope:rr_emperor the company's
+# overlord in the vanilla trade company bookkeeping.
+rr_itc_register_overlord = {
+	scope:rr_emperor = {
+		if = {
+			limit = {
+				OR = {
+					NOT = { has_variable_list = trade_company_subjects }
+					NOT = { is_target_in_variable_list = { name = trade_company_subjects target = scope:rr_itc } }
+				}
+			}
+			add_to_variable_list = { name = trade_company_subjects target = scope:rr_itc }
+		}
+	}
+	rr_itc_register_region = { COMPANY = scope:rr_itc OVERLORD = scope:rr_emperor REGION = region:south_german_region }
+	rr_itc_register_region = { COMPANY = scope:rr_itc OVERLORD = scope:rr_emperor REGION = region:north_german_region }
+	set_global_variable = { name = rr_itc_emperor value = scope:rr_emperor }
+}
+
+# Scope: the HRE, with scope:rr_emperor set. Feature 4, step 1 of founding the Reichshandelskompanie.
+# It is founded the vanilla way: a trade company headquarters is built for the Emperor, and the
+# headquarters' on_built (trade_company_buildings.txt) creates the company and staffs the building.
+# The construction finishes on a later tick, so step 2 (rr_itc_finish_founding) runs on a later month.
+# Headquarters city: the first starting city the Emperor does not own (a headquarters is a foreign building).
+rr_itc_start_founding = {
+	if = {
+		limit = { location:nuremberg = { NOT = { owner ?= scope:rr_emperor } } }
+		location:nuremberg = { save_scope_as = rr_itc_hq }
+	}
+	else_if = {
+		limit = { location:munich = { NOT = { owner ?= scope:rr_emperor } } }
+		location:munich = { save_scope_as = rr_itc_hq }
+	}
+	else_if = {
+		limit = { location:prague = { NOT = { owner ?= scope:rr_emperor } } }
+		location:prague = { save_scope_as = rr_itc_hq }
+	}
+	else_if = {
+		limit = { location:vienna = { NOT = { owner ?= scope:rr_emperor } } }
+		location:vienna = { save_scope_as = rr_itc_hq }
+	}
+	else_if = {
+		limit = { location:cologne = { NOT = { owner ?= scope:rr_emperor } } }
+		location:cologne = { save_scope_as = rr_itc_hq }
+	}
+	else_if = {
+		limit = { location:hamburg = { NOT = { owner ?= scope:rr_emperor } } }
+		location:hamburg = { save_scope_as = rr_itc_hq }
+	}
+	else = {
+		location:amsterdam = { save_scope_as = rr_itc_hq }
+	}
+	scope:rr_itc_hq = {
+		construct_building = {
+			building_type = building_type:trade_company_headquarters
+			owner = scope:rr_emperor
+			payer = scope:rr_emperor
+			instant = yes
+			cost_multiplier = 0
+			cost_multiplier_reason = rr_itc_founding_grant
+		}
+	}
+	set_global_variable = { name = rr_itc_hq_location value = scope:rr_itc_hq }
+	set_global_variable = { name = rr_itc_founding value = yes months = 3 }
+}
+
+# Scope: the HRE, with scope:rr_emperor set. Feature 4, step 2: takes over the company the headquarters
+# created, makes it the Emperor's Reichshandelskompanie and gives it its starting locations
+# (Munich, Prague, Vienna, Hamburg, Amsterdam, Cologne and Nuremberg).
+rr_itc_finish_founding = {
+	global_var:rr_itc_hq_location = { save_scope_as = rr_itc_hq }
+	random_country = {
+		limit = {
+			has_variable = trade_company_home_region
+			capital ?= scope:rr_itc_hq
+		}
+		save_scope_as = rr_new_itc
+	}
+	# Fallback, if the headquarters did not create a company within the founding window.
+	if = {
+		limit = {
+			NOT = { exists = scope:rr_new_itc }
+			NOT = { has_global_variable = rr_itc_founding }
+		}
+		error_log = "Reich Restored: the trade company headquarters did not found a company; using the fallback"
+		scope:rr_itc_hq = {
+			region = { save_scope_as = rr_itc_hq_region }
+			create_building_country_in_location = {
+				region = scope:rr_itc_hq_region
+				ruler = scope:rr_emperor.ruler
+				subject_type = subject_type:rr_imperial_trade_company
+				overlord = scope:rr_emperor
+				save_scope_as = rr_new_itc
+			}
+		}
+		scope:rr_new_itc ?= {
+			set_variable = { name = trade_company_home_region value = scope:rr_itc_hq_region }
+		}
+	}
+	if = {
+		limit = { exists = scope:rr_new_itc }
+		scope:rr_new_itc = { save_scope_as = rr_itc }
+		set_global_variable = { name = rr_imperial_trade_company value = scope:rr_itc }
+		remove_global_variable = rr_itc_founding
+		remove_global_variable = rr_itc_hq_location
+		scope:rr_itc = {
+			make_subject_of = {
+				target = scope:rr_emperor
+				type = subject_type:rr_imperial_trade_company
+			}
+			change_government_type = government_type:republic
+			change_heir_selection = heir_selection:bank_selection
+		}
+		rr_itc_register_overlord = yes
+		# Starting locations: a local venture in every starting city that does not hold the headquarters.
+		# The company has trade_company_home_region, so the venture's on_built leaves the building with it.
+		rr_itc_starting_venture = { LOCATION = location:munich }
+		rr_itc_starting_venture = { LOCATION = location:prague }
+		rr_itc_starting_venture = { LOCATION = location:vienna }
+		rr_itc_starting_venture = { LOCATION = location:hamburg }
+		rr_itc_starting_venture = { LOCATION = location:amsterdam }
+		rr_itc_starting_venture = { LOCATION = location:cologne }
+		rr_itc_starting_venture = { LOCATION = location:nuremberg }
+	}
+}
+
+# Scope: any, with scope:rr_itc and scope:rr_itc_hq set. Local ventures are staffed from local pops,
+# so setting the level directly is enough (unlike the headquarters, which needs its own staff).
+rr_itc_starting_venture = {
+	$LOCATION$ = {
+		if = {
+			limit = { NOT = { this = scope:rr_itc_hq } }
+			change_building_level_in_location = {
+				building = building_type:trade_company_local_venture
+				value = 1
+				owner = scope:rr_itc
 			}
 		}
 	}
 }
 
 # Scope: the HRE. Feature 4: keep the Imperial Trade Company alive, loyal to the current Emperor, and funded.
+rr_itc_grant_trade_advances = {
+	scope:rr_itc = {
+		if = {
+			limit = { NOT = { has_advance = safe_exploration_techniques_advance } }
+			research_advance = advance_type:safe_exploration_techniques_advance
+		}
+		if = {
+			limit = { NOT = { has_advance = trade_companies_advance } }
+			research_advance = advance_type:trade_companies_advance
+		}
+	}
+}
+
 rr_imperial_trade_company_monthly = {
 	if = {
 		limit = { international_organization_has_leader = yes }
 		save_scope_as = rr_hre
 		leader_country = { save_scope_as = rr_emperor }
 
-		# Found the company the first time (and again if it was destroyed).
+		# Found the company the first time (and again if it was destroyed): build the headquarters on
+		# one monthly tick, take over the company it created on a later one.
 		if = {
 			limit = {
 				OR = {
 					NOT = { has_global_variable = rr_imperial_trade_company }
 					NOT = { country_exists = global_var:rr_imperial_trade_company }
 				}
-				scope:rr_emperor = { exists = capital }
-			}
-			scope:rr_emperor.capital = {
-				region = { save_scope_as = rr_itc_region }
-				create_building_country_in_location = {
-					region = scope:rr_itc_region
-					ruler = scope:rr_emperor.ruler
-					subject_type = subject_type:rr_imperial_trade_company
-					overlord = scope:rr_emperor
-					save_scope_as = rr_new_itc
-				}
 			}
 			if = {
-				limit = { exists = scope:rr_new_itc }
-				set_global_variable = { name = rr_imperial_trade_company value = scope:rr_new_itc }
-				# Same setup vanilla gives trade companies (trade_company_buildings.txt, on_built).
-				# trade_company_home_region also makes the local venture's on_built leave the building alone.
-				scope:rr_new_itc = {
-					change_government_type = government_type:republic
-					change_heir_selection = heir_selection:bank_selection
-					set_variable = { name = trade_company_home_region value = scope:rr_itc_region }
-				}
-				# A building country only lives while it owns a foreign building. Not the headquarters:
-				# its on_built founds a separate company and hands the building over to it.
-				scope:rr_emperor.capital = {
-					change_building_level_in_location = {
-						building = building_type:trade_company_local_venture
-						value = 1
-						owner = scope:rr_new_itc
-					}
-				}
+				limit = { has_global_variable = rr_itc_hq_location }
+				rr_itc_finish_founding = yes
+			}
+			else = {
+				rr_itc_start_founding = yes
 			}
 		}
 
@@ -122,15 +276,33 @@ rr_imperial_trade_company_monthly = {
 			}
 			global_var:rr_imperial_trade_company = { save_scope_as = rr_itc }
 
-			# Follow the crown: the company always serves the current Emperor.
+			# Vanilla unlocks every trade company building with the Reformation-age Trade Companies
+			# advance; the company gets it (and its prerequisite) so it can build them from the start.
+			rr_itc_grant_trade_advances = yes
+
+			# Follow the crown: the company is always the subject of the current Emperor.
 			if = {
 				limit = { scope:rr_itc = { NOT = { is_subject_of = scope:rr_emperor } } }
+				# The former Emperor no longer counts as its overlord in the trade company bookkeeping.
+				if = {
+					limit = {
+						has_global_variable = rr_itc_emperor
+						country_exists = global_var:rr_itc_emperor
+					}
+					global_var:rr_itc_emperor = {
+						if = {
+							limit = { has_variable_list = trade_company_subjects }
+							remove_list_variable = { name = trade_company_subjects target = scope:rr_itc }
+						}
+					}
+				}
 				scope:rr_itc = {
 					make_subject_of = {
 						target = scope:rr_emperor
 						type = subject_type:rr_imperial_trade_company
 					}
 				}
+				rr_itc_register_overlord = yes
 			}
 
 			# Fund it from the Imperial treasury surplus.
@@ -159,7 +331,32 @@ rr_imperial_trade_company_monthly = {
 # Scope: the HRE, with scope:rr_itc set. Compares the best building and the best road
 # project (see rr_itc_building_score / rr_itc_road_score) and starts the better one.
 rr_itc_start_best_project = {
+	# Every third project is a trade company building, if one can be built.
 	if = {
+		limit = { scope:rr_itc = { gold >= rr_itc_min_budget } }
+		scope:rr_itc = {
+			if = {
+				limit = { NOT = { has_variable = rr_itc_project_counter } }
+				set_variable = { name = rr_itc_project_counter value = 0 }
+			}
+			change_variable = { name = rr_itc_project_counter add = 1 }
+			if = {
+				limit = { var:rr_itc_project_counter >= 3 }
+				set_variable = { name = rr_itc_project_counter value = 0 }
+				set_variable = { name = rr_itc_trade_building_turn value = yes days = 1 }
+			}
+		}
+	}
+	if = {
+		limit = {
+			scope:rr_itc = {
+				gold >= rr_itc_min_budget
+				has_variable = rr_itc_trade_building_turn
+			}
+		}
+		rr_itc_start_trade_building = yes
+	}
+	else_if = {
 		limit = { scope:rr_itc = { gold >= rr_itc_min_budget } }
 
 		# Best building site: an HRE member location that can take a marketplace.
@@ -321,6 +518,61 @@ rr_ai_emperor_imperial_cbs = {
 					years = 10
 				}
 			}
+		}
+	}
+}
+
+# Scope: the HRE, with scope:rr_itc and scope:rr_hre set. Feature 4: the company builds one of the
+# normal trade company buildings in one of its regions, on the land of an HRE member, within the
+# vanilla limit per building type (the overlord's number_of_satellite_trade_buildings).
+rr_itc_start_trade_building = {
+	ordered_international_organization_owned_location = {
+		limit = {
+			has_owner = yes
+			owner = { is_member_of_international_organization = scope:rr_hre }
+			scope:rr_itc = {
+				has_variable_list = trade_company_regions
+				is_target_in_variable_list = { name = trade_company_regions target = prev.region }
+			}
+			OR = {
+				rr_itc_can_add_trade_building = { BUILDING = trade_company_local_venture }
+				AND = {
+					is_port = yes
+					rr_itc_can_add_trade_building = { BUILDING = trade_company_harbor }
+				}
+				rr_itc_can_add_trade_building = { BUILDING = trade_company_garrison }
+				rr_itc_can_add_trade_building = { BUILDING = trade_company_foreign_influence }
+				rr_itc_can_add_trade_building = { BUILDING = trade_company_governance }
+			}
+		}
+		order_by = rr_itc_building_score
+		max = 1
+		check_range_bounds = no
+		save_scope_as = rr_itc_trade_site
+	}
+	scope:rr_itc_trade_site ?= {
+		if = {
+			limit = {
+				is_port = yes
+				rr_itc_can_add_trade_building = { BUILDING = trade_company_harbor }
+			}
+			construct_building = { building_type = building_type:trade_company_harbor owner = scope:rr_itc payer = scope:rr_itc }
+		}
+		else_if = {
+			limit = { rr_itc_can_add_trade_building = { BUILDING = trade_company_local_venture } }
+			construct_building = { building_type = building_type:trade_company_local_venture owner = scope:rr_itc payer = scope:rr_itc }
+		}
+		else_if = {
+			limit = { rr_itc_can_add_trade_building = { BUILDING = trade_company_foreign_influence } }
+			construct_building = { building_type = building_type:trade_company_foreign_influence owner = scope:rr_itc payer = scope:rr_itc }
+		}
+		else_if = {
+			limit = { rr_itc_can_add_trade_building = { BUILDING = trade_company_governance } }
+			construct_building = { building_type = building_type:trade_company_governance owner = scope:rr_itc payer = scope:rr_itc }
+		}
+		else_if = {
+			limit = { rr_itc_can_add_trade_building = { BUILDING = trade_company_garrison } }
+			construct_building = { building_type = building_type:trade_company_garrison owner = scope:rr_itc payer = scope:rr_itc }
 		}
 	}
 }

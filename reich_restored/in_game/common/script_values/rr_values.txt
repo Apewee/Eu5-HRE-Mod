@@ -21,6 +21,8 @@ rr_ia_usurp_victory = 25				# one-time IA when the Emperor wins
 rr_ia_usurp_defeat = -10				# one-time IA when the elector wins (assumption: moderate)
 
 # Feature 5: decisions
+rr_orders_min_opinion = 200	# Teutonic Order's opinion of the Emperor needed to invite the Orders
+rr_orders_min_trust = 70	# Teutonic Order's trust in the Emperor needed to invite the Orders
 rr_ia_invite_orders = 40				# IA required to invite the Orders (assumption)
 rr_ia_southern_italy = 50				# IA required to bring in Southern Italy (assumption)
 rr_ia_charlemagne = 75					# IA required to restore Charlemagne's empire (assumption)
