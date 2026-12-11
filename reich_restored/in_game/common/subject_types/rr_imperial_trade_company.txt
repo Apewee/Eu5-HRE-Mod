@@ -1,0 +1,47 @@
+﻿################################################################################
+# Reich Restored: Feature 4, Imperial Trade Company (Reichshandelskompanie)
+# A building-type country, always the subject of the current Emperor, funded by the HRE treasury.
+################################################################################
+rr_imperial_trade_company = {
+	type = building
+	color = subject_trade_company
+	level = 1
+	annullment_favours_required = 1000
+	subject_pays = subject_pays_trade_company
+
+	visible_through_diplomacy = { always = no }
+	visible_through_treaty = { always = no }
+	creation_visible = { always = no }
+
+	join_defensive_wars_always = {
+		scope:actor ?= { is_subject_of = scope:recipient }
+	}
+	has_overlords_ruler = no
+	can_be_annexed = no
+	subject_can_cancel = no
+	overlord_can_cancel = no
+	will_join_independence_wars = no
+	annulled_by_peace_treaty = no
+	can_be_force_broken_in_peace_treaty = no
+
+	fleet_basing_rights = yes
+	has_limited_diplomacy = yes
+	can_change_rank = no
+	can_change_heir_selection = no
+
+	strength_vs_overlord = -0.1
+	diplomatic_capacity_cost_scale = 0
+	great_power_score_transfer = 0.75
+
+	government = republic
+
+	institution_spread_to_overlord = monthly_institution_spread_severe
+	institution_spread_to_subject = monthly_institution_spread_severe
+
+	overlord_modifier = {
+	}
+	subject_modifier = {
+		loyalty_to_overlord = 100		# cannot rebel
+		export_efficiency = tiny_trade_efficiency_bonus
+	}
+}

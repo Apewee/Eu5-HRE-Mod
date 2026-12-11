@@ -1,0 +1,61 @@
+﻿################################################################################
+# Reich Restored: tunable numbers. Change balance here.
+################################################################################
+
+# Feature 1a: monthly Imperial Authority per elector (secular or spiritual) that the Emperor
+# controls: he is the elector himself, it is his subject, or it shares his ruler.
+rr_ia_per_controlled_elector = 0.05
+
+# Feature 1b: monthly Imperial Authority per HRE member ruled by the Emperor's dynasty.
+rr_ia_per_dynast_member = 0.06
+
+# Feature 1b soft cap: members beyond this count give half value.
+rr_dynast_softcap = 5
+
+# Feature 1b political influence per member: set directly in
+# in_game/common/auto_modifiers/rr_auto_modifiers.txt (rr_imperial_hausmacht, 0.10).
+
+# Feature 2: Usurp the Throne of Secular Electors
+rr_usurp_spy_network_required = 75		# vanilla CB creation needs about 20
+rr_ia_usurp_victory = 25				# one-time IA when the Emperor wins
+rr_ia_usurp_defeat = -10				# one-time IA when the elector wins (assumption: moderate)
+
+# Feature 5: decisions
+rr_ia_invite_orders = 40				# IA required to invite the Orders (assumption)
+rr_ia_southern_italy = 50				# IA required to bring in Southern Italy (assumption)
+rr_ia_charlemagne = 75					# IA required to restore Charlemagne's empire (assumption)
+
+# Feature 4: Imperial Trade Company
+rr_itc_treasury_threshold = 10000		# HRE treasury above this is handed to the company
+rr_itc_min_budget = 150				# company starts a project when it has at least this much gold
+rr_itc_road_subsidy = 100				# gold paid to a member for one road segment the company commissions
+
+# Feature 4 scoring (location scope). Higher = more worthwhile.
+# Building: big, prosperous, poorly connected places gain most from a market building.
+rr_itc_building_score = {
+	value = population
+	divide = 1000
+	multiply = {
+		value = 1.5
+		subtract = market_access
+	}
+	multiply = {
+		value = prosperity
+		divide = 100
+		add = 0.5
+	}
+}
+# Road: market-access gain matters most; places that already have many roads score lower.
+rr_itc_road_score = {
+	value = population
+	divide = 1000
+	multiply = {
+		value = 1
+		subtract = market_access
+		multiply = 2
+	}
+	subtract = {
+		value = num_roads
+		multiply = 0.5
+	}
+}

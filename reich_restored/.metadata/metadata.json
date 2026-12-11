@@ -1,0 +1,10 @@
+{
+  "name": "Reich Restored",
+  "id": "reich_restored",
+  "version": "0.1.0",
+  "supported_game_version": "1.4.*",
+  "short_description": "An overhaul of the Holy Roman Empire: stronger Imperial Authority, imperial casus belli against electors, an Imperial Trade Company, expansion decisions and the Reichs Untergeordneter subject type.",
+  "tags": ["Gameplay", "Historical", "Balance"],
+  "relationships": [],
+  "game_custom_data": {}
+}

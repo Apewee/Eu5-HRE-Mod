@@ -1,0 +1,93 @@
+﻿################################################################################
+# Reich Restored: casus belli (root = attacker, scope:target = target)
+################################################################################
+
+# Feature 2: Usurp the Throne of a secular elector. Emperor only, created like a fabricated CB,
+# needs rr_usurp_spy_network_required spy network on the target.
+# Members are not called in: vanilla HRE defence only auto-calls against non-member attackers.
+rr_cb_usurp_elector = {
+	ai_subjugation_desire = -100
+	ai_cede_location_desire = -100
+	allow_white_peace = yes
+
+	create_visible = {
+		is_emperor = yes
+		scope:target = { rr_is_secular_elector = yes }
+	}
+	create_enabled = {
+		government_type = government_type:monarchy
+		has_ruler = yes
+		scope:target = { rr_valid_usurp_target = { EMPEROR = root } }
+		custom_tooltip = {
+			text = rr_usurp_spy_network_tt
+			spy_network = { target = scope:target value >= rr_usurp_spy_network_required }
+		}
+	}
+	declare_enabled = {
+		is_emperor = yes
+		government_type = government_type:monarchy
+		has_ruler = yes
+		scope:target = { rr_valid_usurp_target = { EMPEROR = root } }
+	}
+
+	war_goal_type = rr_wg_usurp_elector
+	required_attacker_peace_treaties = { rr_pt_usurp_throne }
+	required_defender_peace_treaties = { rr_pt_emperor_humbled }
+
+	ai_will_do = {
+		add = {
+			desc = "CB_REASON_IMPORTANT_CB"
+			value = 100
+		}
+	}
+}
+
+# Feature 3: Enforce Clerical Support on a spiritual elector of the Imperial religion.
+rr_cb_enforce_clerical_support = {
+	ai_subjugation_desire = 100
+	ai_cede_location_desire = -100
+
+	create_visible = {
+		is_emperor = yes
+		scope:target = { rr_is_spiritual_elector = yes }
+	}
+	create_enabled = {
+		scope:target = { rr_valid_clerical_target = { EMPEROR = root } }
+	}
+	declare_enabled = {
+		is_emperor = yes
+		scope:target = { rr_valid_clerical_target = { EMPEROR = root } }
+	}
+	speed = 10
+
+	war_goal_type = rr_wg_clerical_support
+	required_attacker_peace_treaties = { rr_pt_clerical_vassal }
+
+	ai_will_do = {
+		add = {
+			desc = "CB_REASON_IMPORTANT_CB"
+			value = 100
+		}
+	}
+}
+
+# Feature 5c: Restore the Empire of Charlemagne. Only granted by the decision.
+rr_cb_charlemagne = {
+	ai_subjugation_desire = -100
+	ai_cede_location_desire = -100
+	allow_separate_peace = no
+	create_visible = { always = no }
+	create_enabled = { always = no }
+	declare_enabled = {
+		is_emperor = yes
+		scope:target = { tag = FRA }
+	}
+	war_goal_type = rr_wg_charlemagne
+	required_attacker_peace_treaties = { rr_pt_partition_france }
+	ai_will_do = {
+		add = {
+			desc = "CB_REASON_IMPORTANT_CB"
+			value = 100
+		}
+	}
+}

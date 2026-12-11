@@ -1,0 +1,4 @@
+﻿l_english:
+ # Reich Restored: Feature 6, Renovatio makes members subjects instead of annexing them
+ hre_unify_the_empire_tt: "Every [member|e] of the [GetUniqueInternationalOrganization('hre').GetName] becomes a [ShowSubjectTypeNameWithNoTooltip('rr_reichs_untergeordneter')] of [GetUniqueInternationalOrganization('hre').GetLeaderCountry.GetName]"
+ hre.103.desc: "The Imperial Diet passed a reform and the old liberties of the Estates are no more. We remain a state, but now as a [ShowSubjectTypeNameWithNoTooltip('rr_reichs_untergeordneter')] of the [GetUniqueInternationalOrganization('hre').GetLeaderTitle]: bound to the Reich, owing tribute and service, and forbidden to leave it."

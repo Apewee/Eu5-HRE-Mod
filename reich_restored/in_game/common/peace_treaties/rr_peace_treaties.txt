@@ -1,0 +1,160 @@
+﻿################################################################################
+# Reich Restored: peace treaties (scope:winner, scope:loser, scope:war)
+################################################################################
+
+# Feature 2: the Emperor wins. The elector's throne passes to the Emperor's ruler (personal union).
+rr_pt_usurp_throne = {
+	category = country
+	blocks_full_annexation = yes
+	cost = {
+		add = {
+			desc = "DIPLOREASON_BASE"
+			value = 50
+		}
+	}
+	base_antagonism = 10
+	antagonism_type = antagonism_forced_ruler_change
+	potential = {
+		scope:war = { casus_belli ?= casus_belli:rr_cb_usurp_elector }
+		scope:winner = {
+			is_emperor = yes
+			has_ruler = yes
+		}
+		scope:loser = { rr_is_secular_elector = yes }
+	}
+	allow = {
+	}
+	effect = {
+		scope:loser = {
+			set_new_foreign_ruler = scope:winner.ruler
+		}
+		scope:winner = {
+			if = {
+				limit = { NOT = { in_union_with = scope:loser } }
+				create_union = scope:loser
+			}
+		}
+		change_imperial_authority = { value = rr_ia_usurp_victory }
+	}
+	ai_desire = {
+		value = 1000
+	}
+	ai_force_add = yes
+}
+
+# Feature 2: the elector wins. The Emperor loses Imperial Authority.
+rr_pt_emperor_humbled = {
+	category = country
+	cost = {
+		add = {
+			desc = "DIPLOREASON_BASE"
+			value = 10
+		}
+	}
+	potential = {
+		scope:war = { casus_belli ?= casus_belli:rr_cb_usurp_elector }
+		scope:loser = { is_emperor = yes }
+	}
+	allow = {
+	}
+	effect = {
+		change_imperial_authority = { value = rr_ia_usurp_defeat }
+	}
+	ai_desire = {
+		value = 1000
+	}
+	ai_force_add = yes
+}
+
+# Feature 3: the spiritual elector becomes the Emperor's vassal.
+rr_pt_clerical_vassal = {
+	category = country
+	blocks_full_annexation = yes
+	cost = {
+		add = {
+			desc = "DIPLOREASON_BASE"
+			value = 20
+		}
+		add = {
+			desc = "RELATIVE_TAX_BASE"
+			value = 100
+			multiply = "scope:loser.country_economical_base"
+			divide = {
+				value = "scope:winner.country_economical_base"
+				min = 1
+			}
+			max = 60
+			min = 0
+		}
+	}
+	base_antagonism = 10
+	antagonism_type = subjugated_elector_antagonism
+	potential = {
+		scope:war = { casus_belli ?= casus_belli:rr_cb_enforce_clerical_support }
+		scope:winner = { is_emperor = yes }
+		scope:loser = {
+			rr_is_spiritual_elector = yes
+			can_make_subject_of = {
+				target = scope:winner
+				type = subject_type:vassal
+				ignore_war_limitation = yes
+			}
+		}
+	}
+	allow = {
+	}
+	effect = {
+		scope:loser = {
+			make_subject_of = {
+				target = scope:winner
+				type = subject_type:vassal
+				war = scope:war
+			}
+		}
+	}
+	ai_desire = {
+		value = 1000
+	}
+	ai_force_add = yes
+}
+
+# Feature 5c: France is broken up into historic duchies; every successor joins the HRE.
+rr_pt_partition_france = {
+	category = country
+	blocks_full_annexation = yes
+	cost = {
+		add = {
+			desc = "DIPLOREASON_BASE"
+			value = 60
+		}
+	}
+	base_antagonism = 30
+	antagonism_type = antagonism_released_nation_in_peace
+	potential = {
+		scope:war = { casus_belli ?= casus_belli:rr_cb_charlemagne }
+		scope:winner = { is_emperor = yes }
+		scope:loser = { tag = FRA }
+	}
+	allow = {
+	}
+	effect = {
+		scope:loser = {
+			rr_partition_france_part = { TAG = BUR AREA = rr_loc_burgundy }
+			rr_partition_france_part = { TAG = NRM AREA = rr_loc_normandy }
+			rr_partition_france_part = { TAG = BRI AREA = rr_loc_brittany }
+			rr_partition_france_part = { TAG = AQN AREA = rr_loc_aquitaine }
+			rr_partition_france_part = { TAG = TOU AREA = rr_loc_toulouse }
+			rr_partition_france_part = { TAG = CHP AREA = rr_loc_champagne }
+			# The rump (Ile-de-France and the rest) joins too.
+			if = {
+				limit = { NOT = { is_member_of_international_organization = international_organization:hre } }
+				international_organization:hre = { add_country_to_international_organization = scope:loser }
+			}
+		}
+		set_global_variable = rr_charlemagne_restored
+	}
+	ai_desire = {
+		value = 1000
+	}
+	ai_force_add = yes
+}

@@ -1,0 +1,41 @@
+﻿################################################################################
+# Reich Restored: auto modifiers (re-evaluated by the game automatically)
+# Auto modifier triggers cannot reach international_organization:hre or use temporary
+# values, so they read variables that the HRE's monthly_effect stores (see hre.txt "RR:").
+################################################################################
+
+# Feature 1b: Kaiserliche Hausmacht, extra political influence for the Emperor
+# per HRE member ruled by his dynasty (soft-capped like the IA bonus).
+# var:rr_hausmacht_scale = (N + min(N, rr_dynast_softcap)) / 2, refreshed monthly.
+rr_imperial_hausmacht = {
+	potential_trigger = {
+		has_variable = rr_hausmacht_scale
+	}
+	limit = {
+		var:rr_hausmacht_scale > 0
+	}
+	scales_with = {
+		value = var:rr_hausmacht_scale
+	}
+
+	monthly_political_influence = 0.10
+}
+
+# Feature 1c: Reichsverteidigung, HRE members defending against a war whose
+# attacker leader is not an HRE member. Defensive only.
+rr_reichsverteidigung = {
+	potential_trigger = {
+		has_variable = rr_hre_member
+		at_war = yes
+		any_current_war = {
+			is_a_defender = root
+			attacker_leader ?= {
+				NOT = { has_variable = rr_hre_member }
+			}
+		}
+	}
+
+	land_morale_modifier = 0.25
+	discipline = 0.10
+	global_defensive = 0.33
+}

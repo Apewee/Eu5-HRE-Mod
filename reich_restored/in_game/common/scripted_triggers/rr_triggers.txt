@@ -1,0 +1,116 @@
+﻿################################################################################
+# Reich Restored: shared scripted triggers (rr_)
+################################################################################
+
+# Scope: country. True if this country is controlled by $EMPEROR$:
+# it is $EMPEROR$, a subject of $EMPEROR$, or shares $EMPEROR$'s ruler (personal union).
+# Usage: rr_is_under_imperial_control = { EMPEROR = root.leader_country }
+rr_is_under_imperial_control = {
+	OR = {
+		this = $EMPEROR$
+		is_subject_of = $EMPEROR$
+		AND = {
+			has_ruler = yes
+			$EMPEROR$ = { has_ruler = yes }
+			ruler ?= $EMPEROR$.ruler
+		}
+	}
+}
+
+# Scope: country. True if this country's ruler (or heir, during a regency) belongs to the
+# same dynasty as $EMPEROR$'s ruler (or heir, during a regency).
+# Usage: rr_is_ruled_by_dynasty_of = { EMPEROR = root }
+rr_is_ruled_by_dynasty_of = {
+	$EMPEROR$ = {
+		ruler_or_heir_if_regent ?= { has_dynasty = yes }
+	}
+	ruler_or_heir_if_regent ?= {
+		has_dynasty = yes
+		dynasty ?= $EMPEROR$.ruler_or_heir_if_regent.dynasty
+	}
+}
+
+# Scope: country. True unless this country is a subject of the current Emperor.
+# Does not depend on root, so it is safe inside the HRE variables block (root = the IO there).
+rr_not_subject_of_emperor = {
+	trigger_if = {
+		limit = {
+			exists = international_organization:hre
+			international_organization:hre = { international_organization_has_leader = yes }
+		}
+		NOT = { is_subject_of = international_organization:hre.leader_country }
+	}
+	trigger_else = {
+		always = yes
+	}
+}
+
+# Scope: country. Secular elector of the HRE.
+rr_is_secular_elector = {
+	exists = international_organization:hre
+	has_special_status_in_international_organization = {
+		type = special_status:elector
+		international_organization = international_organization:hre
+	}
+}
+
+# Scope: country. Spiritual (archbishop) elector of the HRE.
+rr_is_spiritual_elector = {
+	exists = international_organization:hre
+	has_special_status_in_international_organization = {
+		type = special_status:archbishop_elector
+		international_organization = international_organization:hre
+	}
+}
+
+# Scope: country. Follows the Imperial religion. Uses the HRE's own imperial-religion variable
+# once the Reformation reforms set it; before that, the Emperor's religion.
+# Usage: rr_is_of_imperial_religion = { EMPEROR = root }
+rr_is_of_imperial_religion = {
+	trigger_if = {
+		limit = {
+			exists = international_organization:hre
+			international_organization:hre = { has_variable = hre_imperial_religion }
+		}
+		hre_country_is_of_imperial_religion = yes
+	}
+	trigger_else = {
+		religion = $EMPEROR$.religion
+	}
+}
+
+# Scope: country (the target). Valid target of Usurp the Throne for $EMPEROR$.
+rr_valid_usurp_target = {
+	rr_is_secular_elector = yes
+	government_type = government_type:monarchy
+	has_ruler = yes
+	NOT = { this = $EMPEROR$ }
+	NOT = { rr_is_under_imperial_control = { EMPEROR = $EMPEROR$ } }
+}
+
+# Scope: country (the target). Valid target of Enforce Clerical Support for $EMPEROR$.
+rr_valid_clerical_target = {
+	rr_is_spiritual_elector = yes
+	rr_is_of_imperial_religion = { EMPEROR = $EMPEROR$ }
+	NOT = { this = $EMPEROR$ }
+	NOT = { is_subject_of = $EMPEROR$ }
+}
+
+# Scope: location. Areas used by the partition of France (Feature 5c).
+rr_loc_burgundy = { OR = { area = area:burgundy_area area = area:franche_comte_area } }
+rr_loc_normandy = { area = area:normandy_area }
+rr_loc_brittany = { area = area:brittany_area }
+rr_loc_aquitaine = { OR = { area = area:guyenne_area area = area:gascony_area area = area:poitou_area } }
+rr_loc_toulouse = { area = area:languedoc_area }
+rr_loc_champagne = { area = area:champagne_area }
+
+# Scope: location. Southern Italy (Feature 5b).
+rr_loc_southern_italy = {
+	OR = {
+		area = area:abruzzo_area
+		area = area:apulia_area
+		area = area:basilicata_area
+		area = area:campania_area
+		area = area:sicily_area
+	}
+}

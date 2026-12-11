@@ -1,0 +1,43 @@
+﻿namespace = rr
+
+# Feature 5a: the Emperor invites an Order into the Empire. Fired to the Order.
+rr.1 = {
+	type = country_event
+	title = rr.1.title
+	desc = rr.1.desc
+	outcome = neutral
+
+	illustration_tags = {
+		10 = regular
+		10 = exterior
+	}
+
+	option = {
+		name = rr.1.a
+		ai_chance = {
+			factor = 10
+			modifier = {
+				factor = 0
+				opinion = { target = scope:rr_emperor value < 0 }
+			}
+			modifier = {
+				factor = 3
+				opinion = { target = scope:rr_emperor value >= 50 }
+			}
+		}
+		international_organization:hre ?= {
+			add_country_to_international_organization = root
+		}
+	}
+
+	option = {
+		name = rr.1.b
+		ai_chance = {
+			factor = 5
+			modifier = {
+				factor = 0
+				opinion = { target = scope:rr_emperor value >= 50 }
+			}
+		}
+	}
+}

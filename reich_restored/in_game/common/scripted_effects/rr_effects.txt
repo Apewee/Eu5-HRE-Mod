@@ -1,0 +1,326 @@
+﻿################################################################################
+# Reich Restored: scripted effects
+################################################################################
+
+# Scope: France (the loser). Splits off the French-owned land in $AREA$ as $TAG$ and puts it in the HRE.
+# 1. $TAG$ already exists as France's subject: freed.
+# 2. $TAG$ does not exist: re-created from its cores in French land.
+# 3. No cores: a new country is founded at the most populous French location in the area.
+rr_partition_france_part = {
+	save_scope_as = rr_france
+	# French subjects seated in the area (appanages such as Normandy in 1337) are freed and join the Empire.
+	every_subject = {
+		limit = { capital ?= { $AREA$ = yes } }
+		add_to_temporary_list = rr_freed_$TAG$
+	}
+	every_in_list = {
+		list = rr_freed_$TAG$
+		save_scope_as = rr_freed
+		scope:rr_france = { cancel_subject = scope:rr_freed }
+		if = {
+			limit = { NOT = { is_member_of_international_organization = international_organization:hre } }
+			international_organization:hre = { add_country_to_international_organization = scope:rr_freed }
+		}
+	}
+	# Crown land in the area goes to the successor state.
+	if = {
+		limit = { any_owned_location = { $AREA$ = yes } }
+		if = {
+			limit = {
+				country_exists = c:$TAG$
+				c:$TAG$ = { is_subject_of = scope:rr_france }
+			}
+			cancel_subject = c:$TAG$
+		}
+		if = {
+			limit = { NOT = { country_exists = c:$TAG$ } }
+			create_country_from_cores_in_our_locations = c:$TAG$
+		}
+		if = {
+			limit = { country_exists = c:$TAG$ }
+			c:$TAG$ = { save_scope_as = rr_successor }
+		}
+		else = {
+			ordered_owned_location = {
+				limit = { $AREA$ = yes }
+				order_by = population
+				max = 1
+				check_range_bounds = no
+				create_country_from_location = {
+					save_scope_as = rr_successor
+				}
+			}
+		}
+		if = {
+			limit = { exists = scope:rr_successor }
+			every_owned_location = {
+				limit = { $AREA$ = yes }
+				change_location_owner = scope:rr_successor
+			}
+			if = {
+				limit = {
+					scope:rr_successor = { NOT = { is_member_of_international_organization = international_organization:hre } }
+				}
+				international_organization:hre = { add_country_to_international_organization = scope:rr_successor }
+			}
+		}
+	}
+}
+
+# Scope: the HRE. Feature 4: keep the Imperial Trade Company alive, loyal to the current Emperor, and funded.
+rr_imperial_trade_company_monthly = {
+	if = {
+		limit = { international_organization_has_leader = yes }
+		save_scope_as = rr_hre
+		leader_country = { save_scope_as = rr_emperor }
+
+		# Found the company the first time (and again if it was destroyed).
+		if = {
+			limit = {
+				OR = {
+					NOT = { has_global_variable = rr_imperial_trade_company }
+					NOT = { country_exists = global_var:rr_imperial_trade_company }
+				}
+				scope:rr_emperor = { exists = capital }
+			}
+			scope:rr_emperor.capital = {
+				region = { save_scope_as = rr_itc_region }
+				create_building_country_in_location = {
+					region = scope:rr_itc_region
+					ruler = scope:rr_emperor.ruler
+					subject_type = subject_type:rr_imperial_trade_company
+					overlord = scope:rr_emperor
+					save_scope_as = rr_new_itc
+				}
+			}
+			if = {
+				limit = { exists = scope:rr_new_itc }
+				set_global_variable = { name = rr_imperial_trade_company value = scope:rr_new_itc }
+				# Same setup vanilla gives trade companies (trade_company_buildings.txt, on_built).
+				# trade_company_home_region also makes the local venture's on_built leave the building alone.
+				scope:rr_new_itc = {
+					change_government_type = government_type:republic
+					change_heir_selection = heir_selection:bank_selection
+					set_variable = { name = trade_company_home_region value = scope:rr_itc_region }
+				}
+				# A building country only lives while it owns a foreign building. Not the headquarters:
+				# its on_built founds a separate company and hands the building over to it.
+				scope:rr_emperor.capital = {
+					change_building_level_in_location = {
+						building = building_type:trade_company_local_venture
+						value = 1
+						owner = scope:rr_new_itc
+					}
+				}
+			}
+		}
+
+		if = {
+			limit = {
+				has_global_variable = rr_imperial_trade_company
+				country_exists = global_var:rr_imperial_trade_company
+			}
+			global_var:rr_imperial_trade_company = { save_scope_as = rr_itc }
+
+			# Follow the crown: the company always serves the current Emperor.
+			if = {
+				limit = { scope:rr_itc = { NOT = { is_subject_of = scope:rr_emperor } } }
+				scope:rr_itc = {
+					make_subject_of = {
+						target = scope:rr_emperor
+						type = subject_type:rr_imperial_trade_company
+					}
+				}
+			}
+
+			# Fund it from the Imperial treasury surplus.
+			if = {
+				limit = { gold > rr_itc_treasury_threshold }
+				save_temporary_scope_value_as = {
+					name = rr_itc_surplus
+					value = {
+						value = gold
+						subtract = rr_itc_treasury_threshold
+					}
+				}
+				add_gold = {
+					value = scope:rr_itc_surplus
+					multiply = -1
+				}
+				scope:rr_itc = { add_gold = scope:rr_itc_surplus }
+			}
+
+			# Spend: one project a month, the best one.
+			rr_itc_start_best_project = yes
+		}
+	}
+}
+
+# Scope: the HRE, with scope:rr_itc set. Compares the best building and the best road
+# project (see rr_itc_building_score / rr_itc_road_score) and starts the better one.
+rr_itc_start_best_project = {
+	if = {
+		limit = { scope:rr_itc = { gold >= rr_itc_min_budget } }
+
+		# Best building site: an HRE member location that can take a marketplace.
+		ordered_international_organization_owned_location = {
+			limit = {
+				has_owner = yes
+				owner = { is_member_of_international_organization = scope:rr_hre }
+				can_build_building = building_type:marketplace
+			}
+			order_by = rr_itc_building_score
+			max = 1
+			check_range_bounds = no
+			save_scope_as = rr_itc_building_site
+		}
+		# Best road: from a well-populated, poorly connected member location to an HRE neighbour with no road yet.
+		ordered_international_organization_owned_location = {
+			limit = {
+				has_owner = yes
+				owner = { is_member_of_international_organization = scope:rr_hre }
+				any_neighbor_location = {
+					is_owned_by_international_organization = scope:rr_hre
+					NOT = { has_road_to = prev }
+				}
+			}
+			order_by = rr_itc_road_score
+			max = 1
+			check_range_bounds = no
+			save_scope_as = rr_itc_road_from
+		}
+
+		if = {
+			limit = {
+				exists = scope:rr_itc_building_site
+				OR = {
+					NOT = { exists = scope:rr_itc_road_from }
+					scope:rr_itc_building_site.rr_itc_building_score >= scope:rr_itc_road_from.rr_itc_road_score
+				}
+			}
+			scope:rr_itc_building_site = {
+				construct_building = {
+					building_type = building_type:marketplace
+					payer = scope:rr_itc
+				}
+			}
+		}
+		else_if = {
+			limit = { exists = scope:rr_itc_road_from }
+			scope:rr_itc_road_from = {
+				ordered_neighbor_location = {
+					limit = {
+						is_owned_by_international_organization = scope:rr_hre
+						NOT = { has_road_to = prev }
+					}
+					order_by = population
+					max = 1
+					check_range_bounds = no
+					save_scope_as = rr_itc_road_to
+				}
+				owner = { save_scope_as = rr_itc_road_owner }
+			}
+			if = {
+				limit = { exists = scope:rr_itc_road_to }
+				scope:rr_itc_road_owner = {
+					construct_road = {
+						road_type = road_type:gravel_road
+						from = scope:rr_itc_road_from
+						to = scope:rr_itc_road_to
+					}
+					add_gold = rr_itc_road_subsidy
+				}
+				scope:rr_itc = {
+					add_gold = {
+						value = rr_itc_road_subsidy
+						multiply = -1
+					}
+				}
+			}
+		}
+	}
+}
+
+# Scope: the HRE. AI Emperors work towards the imperial casus belli (Features 2 and 3).
+# - Builds spy network on one secular elector it could usurp; once it reaches the requirement it takes the CB.
+# - Takes Enforce Clerical Support on one eligible spiritual elector.
+rr_ai_emperor_imperial_cbs = {
+	if = {
+		limit = {
+			international_organization_has_leader = yes
+			leader_country = { is_ai = yes }
+		}
+		leader_country = { save_scope_as = rr_ai_emperor }
+		ordered_country_with_special_status_of_type = {
+			type = elector
+			limit = {
+				rr_valid_usurp_target = { EMPEROR = scope:rr_ai_emperor }
+				scope:rr_ai_emperor = {
+					government_type = government_type:monarchy
+					NOT = { is_at_war_with = prev }
+				}
+			}
+			order_by = {
+				value = country_tax_base
+				multiply = -1
+			}
+			max = 1
+			check_range_bounds = no
+			save_scope_as = rr_usurp_target
+		}
+		if = {
+			limit = { exists = scope:rr_usurp_target }
+			scope:rr_ai_emperor = {
+				if = {
+					limit = { spy_network = { target = scope:rr_usurp_target value >= rr_usurp_spy_network_required } }
+					if = {
+						limit = {
+							NOT = {
+								has_casus_belli_of_type_on = {
+									type = casus_belli:rr_cb_usurp_elector
+									target = scope:rr_usurp_target
+								}
+							}
+						}
+						add_casus_belli = {
+							target = scope:rr_usurp_target
+							type = casus_belli:rr_cb_usurp_elector
+							years = 10
+						}
+					}
+				}
+				else = {
+					add_spy_network = {
+						target = scope:rr_usurp_target
+						value = 2
+					}
+				}
+			}
+		}
+		random_country_with_special_status_of_type = {
+			type = archbishop_elector
+			limit = {
+				rr_valid_clerical_target = { EMPEROR = scope:rr_ai_emperor }
+				NOT = {
+					scope:rr_ai_emperor = {
+						has_casus_belli_of_type_on = {
+							type = casus_belli:rr_cb_enforce_clerical_support
+							target = prev
+						}
+					}
+				}
+			}
+			save_scope_as = rr_clerical_target
+		}
+		if = {
+			limit = { exists = scope:rr_clerical_target }
+			scope:rr_ai_emperor = {
+				add_casus_belli = {
+					target = scope:rr_clerical_target
+					type = casus_belli:rr_cb_enforce_clerical_support
+					years = 10
+				}
+			}
+		}
+	}
+}

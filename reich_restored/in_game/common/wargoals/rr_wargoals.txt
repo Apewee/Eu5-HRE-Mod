@@ -1,0 +1,42 @@
+﻿# Reich Restored wargoals
+rr_wg_usurp_elector = {
+	type = take_capital
+	attacker = {
+		conquer_cost = 2
+		subjugate_cost = 2
+		antagonism = 0.25
+		allowed_subjugation = { always = no }
+	}
+	defender = {
+		conquer_cost = 0.5
+		subjugate_cost = 0.5
+	}
+	ticking_war_score = 0.5
+}
+
+rr_wg_clerical_support = {
+	type = take_capital
+	attacker = {
+		conquer_cost = 2
+		subjugate_cost = 0.5
+		antagonism = 0.25
+	}
+	defender = {
+		conquer_cost = 1
+		subjugate_cost = 2
+	}
+	ticking_war_score = 0.5
+}
+
+rr_wg_charlemagne = {
+	type = take_capital
+	attacker = {
+		conquer_cost = 1
+		release_cost = 0.5
+		antagonism = 0.5
+	}
+	defender = {
+		conquer_cost = 1
+	}
+	ticking_war_score = 0.5
+}

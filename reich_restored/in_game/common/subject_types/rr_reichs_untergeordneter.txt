@@ -1,0 +1,72 @@
+﻿################################################################################
+# Reich Restored: Feature 6, Reichs Untergeordneter
+# Created only by script, when the final imperial reform (Renovatio) passes.
+# Members become subjects of the Emperor instead of being annexed.
+################################################################################
+rr_reichs_untergeordneter = {
+	color = subject_vassal
+	level = 2
+	annullment_favours_required = 1000
+	subject_pays = subject_pays_vassal		# vanilla price: scaled_gold = 0.2 = 20% of income
+
+	# Never offered through diplomacy or peace treaties: only created by Renovatio.
+	visible_through_diplomacy = { always = no }
+	visible_through_treaty = { always = no }
+	creation_visible = { always = no }
+
+	# Joins the Emperor's offensive wars automatically (same pattern as vassal).
+	join_offensive_wars_always = {
+		NOT = { scope:actor ?= { is_subject_of = scope:recipient } }
+	}
+	# Overlord and subject always defend each other.
+	join_defensive_wars_always = { always = yes }
+
+	# May declare wars, but never on the Emperor or on another subject of the Emperor.
+	allow_declaring_wars = {
+		custom_tooltip = {
+			text = rr_reich_no_war_inside_reich_tt
+			NOT = { scope:defender ?= scope:attacker.overlord }
+			NOT = { scope:defender ?= { is_subject_of = scope:attacker.overlord } }
+		}
+	}
+
+	has_overlords_ruler = no
+	will_join_independence_wars = no
+	annulled_by_peace_treaty = no
+	can_be_force_broken_in_peace_treaty = no
+
+	# Annexation: speed 3 base (vassal is 1).
+	can_be_annexed = yes
+	annexation_speed = 3
+	annexation_min_years_before = 10
+	annexation_min_opinion = 100
+	annexation_stall_opinion = 75
+
+	# Cannot leave.
+	subject_can_cancel = no
+	overlord_can_cancel = yes
+	overlord_can_enforce_peace_on_subject = yes
+
+	has_limited_diplomacy = yes
+	can_change_rank = no
+	can_change_heir_selection = yes
+	food_access = yes
+	fleet_basing_rights = yes
+	can_overlord_recruit_regiments = yes
+	can_overlord_build_roads = yes
+	can_overlord_build_buildings = yes
+	can_overlord_build_rgos = yes
+
+	# The whole Empire becomes subjects at once, so they must not use diplomatic capacity.
+	diplomatic_capacity_cost_scale = 0
+	strength_vs_overlord = -0.5
+	great_power_score_transfer = 0.5
+
+	institution_spread_to_overlord = monthly_institution_spread_mild
+	institution_spread_to_subject = monthly_institution_spread_mild
+
+	overlord_modifier = {
+	}
+	subject_modifier = {
+	}
+}
