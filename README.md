@@ -1,41 +1,124 @@
 # Reich Restored
 
-A Europa Universalis V mod (game version 1.4.x) that overhauls the Holy Roman Empire. Every object uses the `rr_` prefix.
+**A Holy Roman Empire overhaul for Europa Universalis V (1.4.x).**
+
+Reich Restored makes the Emperor's job worth having. Imperial Authority grows faster when the Emperor's house rules the Empire, electors can be forced into line, a trade company is funded from the Imperial treasury, and late in the game the Empire can absorb the Teutonic Order, Southern Italy and even France. Renovatio no longer swallows the members. It binds them to the crown as *Reichs Untergeordneter*.
+
+Every object the mod adds uses the `rr_` prefix.
+
+<p align="center">
+  <img src="docs/screenshots/unified-empire.jpg" width="80%" alt="The Holy Roman Empire after Renovatio, with all former members as subjects">
+</p>
+
+---
 
 ## Features
 
-1. **Stronger Imperial Authority**
-   - +0.05 IA per month for each elector under the Emperor's control (his own country, his subjects, or a country sharing his ruler).
-   - +0.06 IA and +0.10 political influence per month ("Kaiserliche Hausmacht") for each HRE member ruled by the Emperor's dynasty. Beyond 5 members the bonus counts at half rate.
-   - Electors that are the Emperor's own subjects no longer give the "vassalised electors" penalty.
-   - *Reichsverteidigung*: HRE members fighting a defensive war against an outside attacker get +25% land morale, +10% discipline and +33% defensiveness.
-2. **Usurp the Throne**: a casus belli against secular electors, available at 75 spy network. Winning puts the Emperor's ruler on the elector's throne in a personal union and raises IA. Losing costs IA.
-3. **Enforce Clerical Support**: a casus belli that makes a spiritual elector the Emperor's vassal.
-4. **Imperial Trade Company** (*Reichshandelskompanie*): a trade-company subject of the Emperor. Each month it receives the Imperial treasury surplus above 10,000 gold and spends it on marketplaces and roads across the Empire.
-5. **Expansion decisions** (in the expansion category, each usable once):
-   - Invite the Teutonic and Livonian Orders (IA 40).
-   - Bring Southern Italy into the Empire after a Ghibelline victory (IA 50).
-   - Restore Charlemagne's empire: war on France, which is broken up into Burgundy, Normandy, Brittany, Aquitaine, Toulouse and Champagne, all joining the HRE (IA 75).
-6. **Reichs Untergeordneter**: the final Renovatio reform turns members into this new subject type instead of annexing them.
+### 1. Stronger Imperial Authority
 
-The AI uses the casus belli and decisions. An AI Emperor builds spy networks against weak secular electors on its own.
+| | Effect |
+|---|---|
+| **Princes of the Imperial House (Hausmacht)** | +0.06 IA per month for each HRE member ruled by the Emperor's dynasty (half rate beyond 5 members) |
+| **Kaiserliche Hausmacht** | +0.10 political influence per month for each of those members |
+| **Electors under the Emperor's control** | +0.05 IA per month for each elector that is the Emperor's country, his subject, or shares his ruler |
+| **No vassal penalty** | Electors that are the Emperor's own subjects no longer count as "vassalised electors" |
+| **Reichsverteidigung** | HRE members fighting a defensive war against an outside attacker get +25% land morale, +10% discipline and +33% defensiveness |
+
+<p align="center">
+  <img src="docs/screenshots/imperial-authority.jpg" width="48%" alt="Imperial Authority breakdown with the Hausmacht and controlled electors lines">
+</p>
+
+### 2. Usurp the Throne (casus belli)
+
+The Emperor can attack a secular elector once his spy network against it reaches 75. Winning puts the Emperor's ruler on the elector's throne in a **personal union**, so the electorate counts as under imperial control, and gives +25 IA. Losing costs 10 IA.
+
+<p align="center">
+  <img src="docs/screenshots/union.jpg" width="60%" alt="Union formed between Upper Bavaria and Bohemia">
+</p>
+
+### 3. Enforce Clerical Support (casus belli)
+
+A war against a spiritual elector (an archbishop) that makes it the Emperor's **vassal**.
+
+### 4. Imperial Trade Company (*Reichshandelskompanie*)
+
+The Emperor gets a trade-company subject that always follows the crown. Each month it receives the Imperial treasury surplus above **10,000 gold** and spends it on marketplaces and gravel roads across the Empire, where trade access is weakest.
+
+<p align="center">
+  <img src="docs/screenshots/trade-company.jpg" width="45%" alt="The Reichshandelskompanie as a loyal subject of the Emperor">
+</p>
+
+### 5. Expansion decisions
+
+Each decision can be taken once. The AI takes them too.
+
+| Decision | Requirement | Result |
+|---|---|---|
+| **Invite the Teutonic and Livonian Orders** | IA 40 | The Orders are invited to join the Empire |
+| **Bring Southern Italy into the Empire** | IA 50, Ghibelline victory | The states of Southern Italy (not the Papal States) join |
+| **Restore the Empire of Charlemagne** | IA 75, both decisions above | War on France. Victory breaks France into Burgundy, Normandy, Brittany, Aquitaine, Toulouse and Champagne, which all join the HRE together with what is left of France |
+
+<p align="center">
+  <img src="docs/screenshots/decision-orders.jpg" width="48%" alt="Invite the Teutonic and Livonian Orders decision">
+  <img src="docs/screenshots/decision-charlemagne.jpg" width="48%" alt="Restore the Empire of Charlemagne decision">
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/france-partition.jpg" width="62%" alt="France broken into Normandy, Brittany, Champagne, Burgundy and Toulouse">
+  <img src="docs/screenshots/normandy-member.jpg" width="35%" alt="Normandy is now a member of the Holy Roman Empire">
+</p>
+
+### 6. Reichs Untergeordneter
+
+The final Renovatio reform no longer annexes the members. Every member becomes a **Reichs Untergeordneter** of the Emperor, a new subject type:
+
+- pays 20% of its income to the Emperor;
+- always joins the Emperor's defensive wars;
+- can't declare war on the Emperor or on other Reichs Untergeordneter;
+- can't break free, and can only be annexed slowly (at least 10 years and 100 opinion).
+
+<p align="center">
+  <img src="docs/screenshots/renovatio-event.jpg" width="42%" alt="Renovatio Imperii Romanorum event">
+  <img src="docs/screenshots/reichs-untergeordneter.jpg" width="42%" alt="Austria as a Reichs Untergeordneter of the Holy Roman Empire">
+</p>
+
+### AI
+
+The AI uses every mechanic. An AI Emperor builds spy networks against weak secular electors and then claims the Usurp the Throne casus belli. It also claims Enforce Clerical Support against spiritual electors, and takes the expansion decisions.
+
+---
 
 ## Install
 
-Copy the `reich_restored` folder into
-`Documents/Paradox Interactive/Europa Universalis V/mod/`
-(on Linux/Proton: `~/.local/share/Steam/steamapps/compatdata/3450310/pfx/drive_c/users/steamuser/Documents/Paradox Interactive/Europa Universalis V/mod/`), then enable it in a playset.
+1. Download this repository (green **Code** button → *Download ZIP*).
+2. Copy the `reich_restored` folder into your EU5 mod folder:
+   - Windows: `Documents/Paradox Interactive/Europa Universalis V/mod/`
+   - Linux (Proton): `~/.local/share/Steam/steamapps/compatdata/3450310/pfx/drive_c/users/steamuser/Documents/Paradox Interactive/Europa Universalis V/mod/`
+3. Enable **Reich Restored** in a playset in the EU5 launcher.
 
-## Overridden vanilla files
+Start a new game after installing. The changes don't apply to running campaigns in full.
 
-These two files replace vanilla files completely. Re-diff them after game patches. Changes are marked `RR:`.
+## Compatibility
+
+Two vanilla files are replaced completely. Every change in them is marked `RR:`.
+
 - `in_game/common/international_organizations/hre.txt`
-- `in_game/events/hre.txt` (only `hre.103` changed)
+- `in_game/events/hre.txt` (only event `hre.103` is changed)
 
-Everything else is in new files.
+Any other mod that changes these files will conflict. Everything else is in new files.
+
+## Known issues
+
+- After Renovatio, vanilla dissolves the HRE organization and some vanilla scripts then log `Event target link 'international_organization' returned an invalid object`. This also happens without the mod.
+- Right after Renovatio, the new Reichs Untergeordneter start with very low loyalty, because there are so many of them compared with the Emperor. Balancing this is planned.
+- In-game screenshots were taken with `-debug_mode`, which adds the purple debug boxes to tooltips.
 
 ## Testing
 
-`tools/test_harness/` holds an automated test that ran against 1.4.10. To use it, copy its `in_game` folder into the mod, start a new game in Observe mode and let it run to about 20 August 1337. Then search `logs/error.log` (or `error.1.log` if the log rotated) for `RR_TEST`. The last run had every check pass. **Remove the harness before normal play**: it forces Renovatio and starts wars.
+`tools/test_harness/` contains an automated test that runs every feature against EU5 1.4.10:
 
-After Renovatio, vanilla destroys the HRE organization, and some vanilla scripts then log "Event target link 'international_organization' returned an invalid object". These errors come from vanilla, not from this mod.
+1. Copy its `in_game` folder into the mod.
+2. Start a new game in Observe mode and let it run to about 20 August 1337.
+3. Search `logs/error.log` (or `error.1.log` if the log rotated) for `RR_TEST`.
+
+In the last run every check passed. **Remove the harness before normal play**: it forces Renovatio and starts wars.
